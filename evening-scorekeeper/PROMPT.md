@@ -37,42 +37,48 @@ Build a small, standalone web app that keeps score for a single evening of
 - State shape: `{ teamA: { name, total }, teamB: { name, total }, rounds: [{ a, b }], lang, phase }`
 - Adding a round pushes `{ a, b }` and adds both to the totals.
 - Win check after every add/edit/delete: `total > 120` → that team wins. `total === 120` → not won.
-- Soft hint only, never block input: in manillen a round usually sums to 120 card points (`a + b === 120`); allow other sums for house-rule bonuses.
+- No per-round validation: 120 is only the winning threshold, rounds may total anything. The only validation is that points are integers ≥ 0.
 
-## Design tokens (Taiga-like)
+## Design tokens ("evening" dark theme)
 
-Grounded in the actual `@taiga-ui/core` 4.21 light theme (palette.less / variables.less),
-exposed as our own CSS custom properties in `:root` so styling can be finetuned
-without touching markup or logic.
+Dark, warm, playful-but-soft palette inspired by Taiga's dark theme, re-tinted for an
+evening mood: deep plum page, candle-amber primary accent, soft coral secondary.
+All values live in `:root` in `styles.css` so styling can be finetuned without
+touching markup or logic. `color-scheme: dark` keeps native controls consistent.
 
 ```css
 :root {
+  color-scheme: dark;
   /* Font: Taiga uses Manrope; listed first, system fallback keeps the app dependency-free */
   --font: 'Manrope', -apple-system, 'Segoe UI', system-ui, sans-serif;
 
-  /* Colors (Taiga light theme) */
-  --bg-page: #f6f6f6;              /* page background            */
-  --bg-surface: #ffffff;           /* cards, dialogs             */
-  --bg-subtle: rgba(0, 0, 0, 0.04);/* chips, hover fills         */
-  --accent: #526ed3;               /* primary actions            */
-  --accent-hover: #6c86e2;
-  --accent-pressed: #314692;
-  --on-accent: #ffffff;            /* text on accent             */
-  --accent-2: #ff7043;             /* secondary accent           */
-  --text: rgba(27, 31, 59, 1);
-  --text-secondary: rgba(27, 31, 59, 0.65);
-  --text-tertiary: rgba(27, 31, 59, 0.4);
-  --border: rgba(0, 0, 0, 0.1);
-  --positive: #4ac99b;
-  --negative: #f4571f;
-  --warning: #ffc700;
-  --info: #70b6f6;
+  /* Colors (evening dark theme) */
+  --bg-page: #16131f;               /* deep plum page background  */
+  --bg-surface: #221e33;            /* cards, dialogs             */
+  --bg-subtle: rgba(255, 255, 255, 0.06); /* chips, filled inputs, hovers */
+  --accent: #f0b35c;                /* candle amber — primary     */
+  --accent-hover: #f6c47e;
+  --accent-pressed: #d99a3f;
+  --on-accent: #2a1e07;             /* dark text on amber         */
+  --accent-2: #ff8f6b;              /* soft coral — secondary     */
+  --text: rgba(243, 239, 255, 0.94);
+  --text-secondary: rgba(243, 239, 255, 0.62);
+  --text-tertiary: rgba(243, 239, 255, 0.42);
+  --border: rgba(255, 255, 255, 0.12);
+  --positive: #5fd0a5;
+  --positive-pale: rgba(95, 208, 165, 0.14);
+  --negative: #ff8c66;
+  --negative-pale: rgba(255, 140, 102, 0.14);
+  --warning: #ffd166;
+  --info: #8ecbff;
+  --focus-ring: rgba(240, 179, 92, 0.32);
 
-  /* Radii */
-  --radius-s: 0.5rem;    /* 8px  chips, small inputs */
-  --radius-m: 0.625rem;  /* 10px buttons */
-  --radius-l: 0.75rem;   /* 12px cards */
-  --radius-xl: 1.5rem;   /* 24px hero / final banner */
+  /* Radii (rounder = playful) */
+  --radius-s: 0.5rem;    /* 8px   inputs, chips */
+  --radius-m: 0.75rem;   /* 12px  small elements */
+  --radius-l: 1rem;      /* 16px  cards */
+  --radius-xl: 1.5rem;   /* 24px  hero / final banner */
+  --radius-pill: 999px; /* buttons */
 
   /* Control heights (44px minimum touch target) */
   --h-s: 2rem;
@@ -84,10 +90,10 @@ without touching markup or logic.
   --space-1: 0.5rem; --space-2: 0.75rem; --space-3: 1rem;
   --space-4: 1.5rem;  --space-5: 2rem;
 
-  /* Shadows */
-  --shadow-s: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.10);
-  --shadow-m: 0 0.375rem 2rem rgba(0, 0, 0, 0.12);
-  --shadow-popup: 0 1.25rem 3rem rgba(0, 0, 0, 0.20);
+  /* Shadows (deeper blacks for dark surfaces) */
+  --shadow-s: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.45);
+  --shadow-m: 0 0.375rem 2rem rgba(0, 0, 0, 0.5);
+  --shadow-popup: 0 1.25rem 3rem rgba(0, 0, 0, 0.6);
 
   /* Type scale */
   --text-s: 0.8125rem/1.25rem;
@@ -105,10 +111,11 @@ without touching markup or logic.
 ```
 
 ### Usage rules
-- Page background `--bg-page`; every view sits on white `--bg-surface` cards with `--radius-l`, hairline `--border` and `--shadow-s`.
-- Primary button: `--accent` background, `--on-accent` text, `--radius-m`, height `--h-m` (44px), hover/pressed states from `--accent-hover`/`--accent-pressed`. All buttons ≥ 44px tall.
-- Score entry inputs: height `--h-l` (56px), `--radius-s`, `--border`, focus ring in `--accent`.
-- Team totals render in `--score`; section titles in `--h5`/`--h6`; secondary info in `--text-secondary`.
-- Winner banner on Final view uses `--positive`; destructive actions (delete round, new evening) use `--negative`.
+- Page background `--bg-page`; every view sits on `--bg-surface` cards with `--radius-l`, hairline `--border` and `--shadow-s`.
+- Buttons are pill-shaped (`--radius-pill`), height `--h-m` (44px) minimum; primary = `--accent` bg with `--on-accent` text, hover/pressed from `--accent-hover`/`--accent-pressed`.
+- Score entry inputs: height `--h-l` (56px), `--radius-s`, filled `--bg-subtle`, focus ring `--focus-ring` with `--accent` border.
+- Team totals render in `--score`: team A in `--accent` (amber), team B in `--accent-2` (coral). Section titles in `--h5`/`--h6`; secondary info in `--text-secondary`.
+- Winner banner on Final view uses `--positive`/`--positive-pale`; destructive actions (delete round, new evening) use `--negative`.
 - Transitions use `--duration`; disabled elements use `--disabled-opacity`.
 - Mobile-first single column, max content width ~ 30rem, safe-area padding.
+- Page title and in-app title are both "Scorekeeper".

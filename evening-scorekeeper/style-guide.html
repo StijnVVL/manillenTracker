@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Evening Scorekeeper — Style Guide</title>
+  <title>Scorekeeper — Style Guide</title>
   <link rel="stylesheet" href="styles.css">
   <style>
     .guide-section { margin-bottom: var(--space-5); }
@@ -83,7 +83,7 @@
       <div class="card" style="margin-bottom: var(--space-3);">
         <div class="demo-score">
           <div><div class="score">128</div><div class="team">Wulder</div></div>
-          <div><div class="score" style="color: var(--text-tertiary);">92</div><div class="team">Zulder</div></div>
+          <div><div class="score">92</div><div class="team">Zulder</div></div>
         </div>
       </div>
       <span class="chip">Ronde 4</span> <span class="chip">Doel: &gt; 120</span>
@@ -108,17 +108,17 @@
   </main>
 
   <script>
-    const colors = [
-      ['--bg-page', '#f6f6f6'], ['--bg-surface', '#ffffff'], ['--bg-subtle', 'rgba(0,0,0,0.04)'],
-      ['--accent', '#526ed3'], ['--accent-hover', '#6c86e2'], ['--accent-pressed', '#314692'],
-      ['--accent-2', '#ff7043'], ['--text', 'rgba(27,31,59,1)'],
-      ['--text-secondary', 'rgba(27,31,59,0.65)'], ['--text-tertiary', 'rgba(27,31,59,0.4)'],
-      ['--border', 'rgba(0,0,0,0.1)'], ['--positive', '#4ac99b'], ['--negative', '#f4571f'],
-      ['--warning', '#ffc700'], ['--info', '#70b6f6']
+    const tokens = [
+      '--bg-page', '--bg-surface', '--bg-subtle',
+      '--accent', '--accent-hover', '--accent-pressed', '--accent-2',
+      '--text', '--text-secondary', '--text-tertiary', '--border',
+      '--positive', '--negative', '--warning', '--info'
     ];
-    document.getElementById('swatches').innerHTML = colors.map(([name, value]) =>
-      `<div class="swatch"><div class="color" style="background: ${value};"></div><div class="name">${name}<br>${value}</div></div>`
-    ).join('');
+    const root = getComputedStyle(document.documentElement);
+    document.getElementById('swatches').innerHTML = tokens.map(name => {
+      const value = root.getPropertyValue(name).trim();
+      return `<div class="swatch"><div class="color" style="background: var(${name});"></div><div class="name">${name}<br>${value}</div></div>`;
+    }).join('');
   </script>
 </body>
 </html>

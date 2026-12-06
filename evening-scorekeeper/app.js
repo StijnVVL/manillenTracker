@@ -102,7 +102,6 @@ function renderScoring() {
     : t('saveRound', { n: editingIndex + 1 });
   document.getElementById('btn-cancel-edit').hidden = editingIndex === null;
   document.getElementById('btn-undo').disabled = state.rounds.length === 0;
-  updateHint();
 
   const list = document.getElementById('history-list');
   document.getElementById('no-rounds').hidden = state.rounds.length > 0;
@@ -131,18 +130,6 @@ function renderFinal() {
       <span class="history-score">${r.a} – ${r.b}</span>
     </li>
   `).join('');
-}
-
-function updateHint() {
-  const hint = document.getElementById('hint');
-  const a = parseInt(draftA, 10);
-  const b = parseInt(draftB, 10);
-  if (draftA === '' || draftB === '' || isNaN(a) || isNaN(b)) {
-    hint.hidden = true;
-    return;
-  }
-  hint.hidden = a + b === 120;
-  hint.textContent = t('sumHint', { sum: a + b });
 }
 
 function render() {
@@ -189,8 +176,8 @@ function bind() {
 
   const scoreA = document.getElementById('input-a');
   const scoreB = document.getElementById('input-b');
-  scoreA.addEventListener('input', () => { draftA = scoreA.value; updateHint(); });
-  scoreB.addEventListener('input', () => { draftB = scoreB.value; updateHint(); });
+  scoreA.addEventListener('input', () => { draftA = scoreA.value; });
+  scoreB.addEventListener('input', () => { draftB = scoreB.value; });
 
   document.getElementById('btn-add').addEventListener('click', () => {
     const a = parsePoints(draftA);

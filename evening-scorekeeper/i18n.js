@@ -1,6 +1,6 @@
 const I18N = {
   nl: {
-    appTitle: 'Manillen-avond',
+    appTitle: 'Scorekeeper',
     teamA: 'Naam team 1',
     teamB: 'Naam team 2',
     start: 'Start de avond',
@@ -14,7 +14,6 @@ const I18N = {
     history: 'Rondes',
     edit: 'Bewerk',
     delete: 'Verwijder',
-    sumHint: 'Opgelet: {sum} punten deze ronde (normaal 120).',
     invalidPoints: 'Vul geldige punten in (0 of hoger).',
     wins: '{team} wint!',
     finalLine: '{a} – {b} na {n} rondes',
@@ -22,7 +21,7 @@ const I18N = {
     noRounds: 'Nog geen rondes gespeeld.'
   },
   en: {
-    appTitle: 'Manillen evening',
+    appTitle: 'Scorekeeper',
     teamA: 'Team 1 name',
     teamB: 'Team 2 name',
     start: 'Start the evening',
@@ -36,7 +35,6 @@ const I18N = {
     history: 'Rounds',
     edit: 'Edit',
     delete: 'Delete',
-    sumHint: 'Note: {sum} points this round (usually 120).',
     invalidPoints: 'Enter valid points (0 or more).',
     wins: '{team} wins!',
     finalLine: '{a} – {b} after {n} rounds',
