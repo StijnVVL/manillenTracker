@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manillen-avond</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="container app-header">
+    <h1 class="app-title" data-i18n="appTitle"></h1>
+    <div class="lang-toggle">
+      <button class="lang-btn" data-lang="nl">NL</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="view-setup" class="view" hidden>
+      <div class="card">
+        <label class="label" for="input-teamA" data-i18n="teamA"></label>
+        <input class="input" id="input-teamA" type="text" maxlength="24" style="margin-bottom: var(--space-3);">
+        <label class="label" for="input-teamB" data-i18n="teamB"></label>
+        <input class="input" id="input-teamB" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-block" id="btn-start" data-i18n="start"></button>
+      </div>
+    </section>
+
+    <section id="view-scoring" class="view" hidden>
+      <div class="card score-card">
+        <div class="score-duo">
+          <div class="score-side">
+            <div class="score" id="score-a">0</div>
+            <div class="team-name" id="team-name-a"></div>
+          </div>
+          <div class="score-side">
+            <div class="score score-muted" id="score-b">0</div>
+            <div class="team-name" id="team-name-b"></div>
+          </div>
+        </div>
+        <div class="chip-row">
+          <span class="chip" id="chip-round"></span>
+          <span class="chip" data-i18n="targetChip"></span>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: var(--space-3);">
+        <label class="label" for="input-a" id="label-a"></label>
+        <input class="input input-score" id="input-a" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-3);">
+        <label class="label" for="input-b" id="label-b"></label>
+        <input class="input input-score" id="input-b" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+        <p class="hint" id="hint" hidden></p>
+        <button class="btn btn-primary btn-block" id="btn-add"></button>
+        <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-cancel-edit" data-i18n="cancelEdit" hidden></button>
+          <button class="btn btn-secondary" id="btn-undo" data-i18n="undoLast"></button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: var(--space-3);">
+        <h2 class="history-title" data-i18n="history"></h2>
+        <p class="hint" id="no-rounds" data-i18n="noRounds" hidden></p>
+        <ul class="history-list" id="history-list"></ul>
+      </div>
+    </section>
+
+    <section id="view-final" class="view" hidden>
+      <div class="banner-win">
+        <div class="title" id="winner-title"></div>
+        <div class="final-line" id="final-line"></div>
+      </div>
+      <div class="card" style="margin-top: var(--space-3);">
+        <h2 class="history-title" data-i18n="history"></h2>
+        <ul class="history-list" id="final-list"></ul>
+      </div>
+      <button class="btn btn-secondary btn-block" id="btn-new" data-i18n="newEvening" style="margin-top: var(--space-3);"></button>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
