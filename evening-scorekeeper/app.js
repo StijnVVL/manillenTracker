@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
-const MULT_STEPS = [2, 4];
+const MULT_STEPS = [1, 2, 4];
 
 const defaultState = (lang = 'nl') => ({
   phase: 'setup',
@@ -136,7 +136,9 @@ function renderScoring() {
   btnAdd.textContent = editingIndex === null
     ? t('addRound')
     : t('saveRound', { n: editingIndex + 1 });
-  document.getElementById('btn-mult').textContent = t('mult') + ' ×' + draftMult;
+  document.getElementById('btn-mult').textContent = draftMult === 1
+    ? t('noDouble')
+    : t('mult') + ' ×' + draftMult;
   document.getElementById('btn-cancel-edit').hidden = editingIndex === null;
   document.getElementById('btn-undo').disabled = state.rounds.length === 0;
 
@@ -144,7 +146,7 @@ function renderScoring() {
   document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b} ×${r.mult}</span>
+      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
       <span class="history-actions">
         <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
         <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
@@ -163,7 +165,7 @@ function renderFinal() {
   document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b} ×${r.mult}</span>
+      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
     </li>
   `).join('');
 }
