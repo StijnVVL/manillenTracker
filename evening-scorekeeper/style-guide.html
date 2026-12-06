@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Evening Scorekeeper — Style Guide</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .guide-section { margin-bottom: var(--space-5); }
+    .guide-section > h2 { font: var(--h6); margin: 0 0 var(--space-3); }
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); }
+    .swatch .color { height: 3.5rem; border-radius: var(--radius-s); border: 1px solid var(--border); }
+    .swatch .name { font: var(--text-s); color: var(--text-secondary); margin-top: var(--space-1); word-break: break-all; }
+    .type-sample { border-bottom: 1px solid var(--border); padding: var(--space-2) 0; }
+    .type-sample .meta { font: var(--text-s); color: var(--text-tertiary); }
+    .radius-box, .shadow-box { display: flex; align-items: center; justify-content: center; height: 4rem; background: var(--bg-surface); border: 1px solid var(--border); margin-bottom: var(--space-2); font: var(--text-s); color: var(--text-secondary); }
+    .row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-bottom: var(--space-2); }
+    .space-bar { background: var(--accent); height: 1rem; border-radius: var(--radius-s); margin-bottom: var(--space-1); }
+    .demo-score { display: flex; justify-content: space-around; align-items: baseline; text-align: center; }
+    .demo-score .team { font: var(--text-s); color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1 style="font: var(--h4); margin: var(--space-4) 0 var(--space-5);">Style Guide — Taiga-like tokens</h1>
+
+    <section class="guide-section">
+      <h2>Colors</h2>
+      <div class="swatch-grid" id="swatches"></div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Typography</h2>
+      <div class="card">
+        <div class="type-sample"><span class="meta">--score · 3.125rem bold</span><br><span class="score">128</span></div>
+        <div class="type-sample"><span class="meta">--h4</span><br><span style="font: var(--h4);">Ronde 4</span></div>
+        <div class="type-sample"><span class="meta">--h5</span><br><span style="font: var(--h5);">Wulder wint!</span></div>
+        <div class="type-sample"><span class="meta">--h6</span><br><span style="font: var(--h6);">Team A</span></div>
+        <div class="type-sample"><span class="meta">--text-l</span><br><span style="font: var(--text-l);">De stand na ronde 4.</span></div>
+        <div class="type-sample"><span class="meta">--text-m</span><br><span style="font: var(--text-m);">Voer de punten per team in.</span></div>
+        <div class="type-sample"><span class="meta">--text-s · secondary</span><br><span style="font: var(--text-s); color: var(--text-secondary);">Ronde 3: 70 – 50</span></div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Radius</h2>
+      <div class="radius-box" style="border-radius: var(--radius-s);">--radius-s · 8px</div>
+      <div class="radius-box" style="border-radius: var(--radius-m);">--radius-m · 10px</div>
+      <div class="radius-box" style="border-radius: var(--radius-l);">--radius-l · 12px</div>
+      <div class="radius-box" style="border-radius: var(--radius-xl);">--radius-xl · 24px</div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Shadows</h2>
+      <div class="shadow-box" style="box-shadow: var(--shadow-s); border: none;">--shadow-s</div>
+      <div class="shadow-box" style="box-shadow: var(--shadow-m); border: none;">--shadow-m</div>
+      <div class="shadow-box" style="box-shadow: var(--shadow-popup); border: none;">--shadow-popup</div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Buttons (min 44px)</h2>
+      <div class="row">
+        <button class="btn btn-primary">Voeg ronde toe</button>
+        <button class="btn btn-secondary">Zet terug</button>
+        <button class="btn btn-danger">Verwijder</button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+      </div>
+      <button class="btn btn-primary btn-block">Volgende ronde</button>
+    </section>
+
+    <section class="guide-section">
+      <h2>Inputs</h2>
+      <div class="card">
+        <label class="label" for="demo-name">Teamnaam</label>
+        <input class="input" id="demo-name" type="text" placeholder="Wulder" style="margin-bottom: var(--space-3);">
+        <label class="label" for="demo-points">Punten deze ronde</label>
+        <input class="input input-score" id="demo-points" type="number" inputmode="numeric" placeholder="0">
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Card, chip, score</h2>
+      <div class="card" style="margin-bottom: var(--space-3);">
+        <div class="demo-score">
+          <div><div class="score">128</div><div class="team">Wulder</div></div>
+          <div><div class="score" style="color: var(--text-tertiary);">92</div><div class="team">Zulder</div></div>
+        </div>
+      </div>
+      <span class="chip">Ronde 4</span> <span class="chip">Doel: &gt; 120</span>
+    </section>
+
+    <section class="guide-section">
+      <h2>Winner banner</h2>
+      <div class="banner-win">
+        <div class="title">Wulder wint!</div>
+        <div style="font: var(--text-m);">128 – 92 na 6 rondes</div>
+      </div>
+    </section>
+
+    <section class="guide-section">
+      <h2>Spacing</h2>
+      <div class="space-bar" style="width: var(--space-1);"></div>
+      <div class="space-bar" style="width: var(--space-2);"></div>
+      <div class="space-bar" style="width: var(--space-3);"></div>
+      <div class="space-bar" style="width: var(--space-4);"></div>
+      <div class="space-bar" style="width: var(--space-5);"></div>
+    </section>
+  </main>
+
+  <script>
+    const colors = [
+      ['--bg-page', '#f6f6f6'], ['--bg-surface', '#ffffff'], ['--bg-subtle', 'rgba(0,0,0,0.04)'],
+      ['--accent', '#526ed3'], ['--accent-hover', '#6c86e2'], ['--accent-pressed', '#314692'],
+      ['--accent-2', '#ff7043'], ['--text', 'rgba(27,31,59,1)'],
+      ['--text-secondary', 'rgba(27,31,59,0.65)'], ['--text-tertiary', 'rgba(27,31,59,0.4)'],
+      ['--border', 'rgba(0,0,0,0.1)'], ['--positive', '#4ac99b'], ['--negative', '#f4571f'],
+      ['--warning', '#ffc700'], ['--info', '#70b6f6']
+    ];
+    document.getElementById('swatches').innerHTML = colors.map(([name, value]) =>
+      `<div class="swatch"><div class="color" style="background: ${value};"></div><div class="name">${name}<br>${value}</div></div>`
+    ).join('');
+  </script>
+</body>
+</html>

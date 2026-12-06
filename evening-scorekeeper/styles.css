@@ -1,0 +1,195 @@
+:root {
+  --font: 'Manrope', -apple-system, 'Segoe UI', system-ui, sans-serif;
+
+  --bg-page: #f6f6f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: rgba(0, 0, 0, 0.04);
+  --accent: #526ed3;
+  --accent-hover: #6c86e2;
+  --accent-pressed: #314692;
+  --on-accent: #ffffff;
+  --accent-2: #ff7043;
+  --text: rgba(27, 31, 59, 1);
+  --text-secondary: rgba(27, 31, 59, 0.65);
+  --text-tertiary: rgba(27, 31, 59, 0.4);
+  --border: rgba(0, 0, 0, 0.1);
+  --positive: #4ac99b;
+  --positive-pale: rgba(74, 201, 155, 0.12);
+  --negative: #f4571f;
+  --negative-pale: rgba(244, 87, 37, 0.12);
+  --warning: #ffc700;
+  --info: #70b6f6;
+
+  --radius-s: 0.5rem;
+  --radius-m: 0.625rem;
+  --radius-l: 0.75rem;
+  --radius-xl: 1.5rem;
+
+  --h-s: 2rem;
+  --h-m: 2.75rem;
+  --h-l: 3.5rem;
+
+  --pad-s: 0.625rem;
+  --pad-m: 0.75rem;
+  --pad-l: 1rem;
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+
+  --shadow-s: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.10);
+  --shadow-m: 0 0.375rem 2rem rgba(0, 0, 0, 0.12);
+  --shadow-popup: 0 1.25rem 3rem rgba(0, 0, 0, 0.20);
+
+  --text-s: 0.8125rem/1.25rem;
+  --text-m: 1rem/1.5rem;
+  --text-l: 1.0625rem/1.75rem;
+  --h6: bold 1.25rem/1.5rem var(--font);
+  --h5: bold 1.5rem/1.75rem var(--font);
+  --h4: bold 1.75rem/2rem var(--font);
+  --score: bold 3.125rem/3.5rem var(--font);
+
+  --duration: 0.3s;
+  --disabled-opacity: 0.56;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-page);
+  color: var(--text);
+  font: var(--text-m);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.container {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) env(safe-area-inset-bottom, var(--space-3));
+}
+
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-s);
+  padding: var(--pad-l);
+}
+
+.label {
+  display: block;
+  font: var(--text-s);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--h-m);
+  padding: 0 var(--pad-l);
+  border: none;
+  border-radius: var(--radius-m);
+  font: var(--text-m);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: background-color var(--duration), opacity var(--duration);
+}
+
+.btn:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--accent-pressed);
+}
+
+.btn-secondary {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.btn-danger {
+  background: var(--negative-pale);
+  color: var(--negative);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: rgba(244, 87, 37, 0.24);
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--h-m);
+  padding: 0 var(--pad-m);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--bg-surface);
+  color: var(--text);
+  font: var(--text-m);
+  font-family: var(--font);
+  transition: border-color var(--duration), box-shadow var(--duration);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(82, 110, 211, 0.24);
+}
+
+.input-score {
+  min-height: var(--h-l);
+  font: var(--h4);
+  text-align: center;
+}
+
+.chip {
+  display: inline-block;
+  padding: var(--space-1) var(--pad-s);
+  background: var(--bg-subtle);
+  border-radius: var(--radius-s);
+  font: var(--text-s);
+  color: var(--text-secondary);
+}
+
+.score {
+  font: var(--score);
+  font-variant-numeric: tabular-nums;
+}
+
+.banner-win {
+  background: var(--positive-pale);
+  border: 1px solid var(--positive);
+  border-radius: var(--radius-xl);
+  padding: var(--pad-l);
+  text-align: center;
+}
+
+.banner-win .title {
+  font: var(--h5);
+  color: var(--positive);
+}

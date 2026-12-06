@@ -21,7 +21,8 @@ Build a small, standalone web app that keeps score for a single evening of
 ## Files
 
 - `index.html` — markup for the three views
-- `styles.css` — Taiga-like design tokens + mobile-first layout
+- `styles.css` — Taiga-like design tokens + base components (shared with the style guide)
+- `style-guide.html` — static page rendering every token/component for visual finetuning (open directly in a browser)
 - `i18n.js` — all UI strings in `nl` and `en`
 - `app.js` — state, rendering, scoring logic, persistence
 
