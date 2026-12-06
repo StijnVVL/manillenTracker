@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
-const MULT_STEPS = [1, 2, 4];
+const MULT_STEPS = [2, 4];
 
 const defaultState = (lang = 'nl') => ({
   phase: 'setup',
@@ -14,7 +14,7 @@ const defaultState = (lang = 'nl') => ({
 let state = load();
 let draftA = '';
 let draftB = '';
-let draftMult = 1;
+let draftMult = MULT_STEPS[0];
 let editingIndex = null;
 
 function load() {
@@ -24,7 +24,7 @@ function load() {
     const s = { ...defaultState(), ...JSON.parse(raw) };
     if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
     if (!Array.isArray(s.rounds)) s.rounds = [];
-    s.rounds = s.rounds.map(r => ({ a: r.a || 0, b: r.b || 0, mult: r.mult || 1 }));
+    s.rounds = s.rounds.map(r => ({ a: r.a || 0, b: r.b || 0, mult: MULT_STEPS.includes(r.mult) ? r.mult : MULT_STEPS[0] }));
     return s;
   } catch {
     return defaultState();
@@ -93,15 +93,18 @@ function showView(name) {
   });
 }
 
+const PLAYER_INPUT_IDS = ['input-a1', 'input-b1', 'input-a2', 'input-b2'];
+
 function renderSetup() {
-  const a = document.getElementById('input-teamA');
-  const b = document.getElementById('input-teamB');
-  if (document.activeElement !== a) a.value = state.teamA;
-  if (document.activeElement !== b) b.value = state.teamB;
-  state.players.forEach((p, i) => {
-    const input = document.getElementById('input-p' + (i + 1));
-    document.getElementById('label-p' + (i + 1)).textContent = t('player', { n: i + 1 });
-    if (document.activeElement !== input) input.value = p;
+  const teamA = document.getElementById('input-teamA');
+  const teamB = document.getElementById('input-teamB');
+  if (document.activeElement !== teamA) teamA.value = state.teamA;
+  if (document.activeElement !== teamB) teamB.value = state.teamB;
+  PLAYER_INPUT_IDS.forEach((id, i) => {
+    const input = document.getElementById(id);
+    const label = document.getElementById('label-' + id.slice(6));
+    label.textContent = t('player', { n: (i % 2) + 1 });
+    if (document.activeElement !== input) input.value = state.players[i];
   });
   document.getElementById('teams-hint').textContent = t('teamsHint', {
     teamA: teamName('a'),
@@ -120,11 +123,9 @@ function renderScoring() {
   document.getElementById('label-b').textContent = t('pointsFor', { team: teamName('b') });
 
   const dealer = dealerIndex();
-  document.getElementById('player-order').innerHTML = state.players.map((_, i) => {
-    const isDealer = i === dealer;
-    const label = playerName(i) + (isDealer ? ' · ' + t('deals') : '');
-    return `<span class="order-chip${isDealer ? ' dealer' : ''}">${label}</span>`;
-  }).join('');
+  document.getElementById('dealer-line').innerHTML = state.players.map((_, i) =>
+    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+  ).join('');
 
   const inputA = document.getElementById('input-a');
   const inputB = document.getElementById('input-b');
@@ -143,7 +144,7 @@ function renderScoring() {
   document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      <span class="history-score">${r.a} – ${r.b} ×${r.mult}</span>
       <span class="history-actions">
         <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
         <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
@@ -162,7 +163,7 @@ function renderFinal() {
   document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      <span class="history-score">${r.a} – ${r.b} ×${r.mult}</span>
     </li>
   `).join('');
 }
@@ -198,13 +199,13 @@ function bind() {
     });
   });
 
-  const inputA = document.getElementById('input-teamA');
-  const inputB = document.getElementById('input-teamB');
-  inputA.addEventListener('input', () => { state.teamA = inputA.value; save(); renderSetup(); });
-  inputB.addEventListener('input', () => { state.teamB = inputB.value; save(); renderSetup(); });
+  const teamA = document.getElementById('input-teamA');
+  const teamB = document.getElementById('input-teamB');
+  teamA.addEventListener('input', () => { state.teamA = teamA.value; save(); renderSetup(); });
+  teamB.addEventListener('input', () => { state.teamB = teamB.value; save(); renderSetup(); });
 
-  state.players.forEach((_, i) => {
-    document.getElementById('input-p' + (i + 1)).addEventListener('input', ev => {
+  PLAYER_INPUT_IDS.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', ev => {
       state.players[i] = ev.target.value;
       save();
     });
@@ -244,7 +245,7 @@ function bind() {
     }
     draftA = '';
     draftB = '';
-    draftMult = 1;
+    draftMult = MULT_STEPS[0];
     save();
     render();
   });
@@ -253,7 +254,7 @@ function bind() {
     editingIndex = null;
     draftA = '';
     draftB = '';
-    draftMult = 1;
+    draftMult = MULT_STEPS[0];
     render();
   });
 
@@ -283,7 +284,7 @@ function bind() {
         editingIndex = null;
         draftA = '';
         draftB = '';
-        draftMult = 1;
+        draftMult = MULT_STEPS[0];
       } else if (editingIndex !== null && editingIndex > i) {
         editingIndex--;
       }
@@ -298,7 +299,7 @@ function bind() {
     editingIndex = null;
     draftA = '';
     draftB = '';
-    draftMult = 1;
+    draftMult = MULT_STEPS[0];
     save();
     render();
   });

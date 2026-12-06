@@ -18,21 +18,25 @@
   <main class="container">
     <section id="view-setup" class="view" hidden>
       <div class="card">
-        <label class="label" for="input-teamA" data-i18n="teamA"></label>
-        <input class="input" id="input-teamA" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
-        <label class="label" for="input-teamB" data-i18n="teamB"></label>
-        <input class="input" id="input-teamB" type="text" maxlength="24" style="margin-bottom: var(--space-3);">
-        <div id="player-inputs">
-          <label class="label" for="input-p1" id="label-p1"></label>
-          <input class="input" id="input-p1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
-          <label class="label" for="input-p2" id="label-p2"></label>
-          <input class="input" id="input-p2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
-          <label class="label" for="input-p3" id="label-p3"></label>
-          <input class="input" id="input-p3" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
-          <label class="label" for="input-p4" id="label-p4"></label>
-          <input class="input" id="input-p4" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <div class="setup-grid">
+          <div class="setup-col">
+            <label class="label" for="input-teamA" data-i18n="teamA"></label>
+            <input class="input" id="input-teamA" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+            <label class="label" for="input-a1" id="label-a1"></label>
+            <input class="input" id="input-a1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+            <label class="label" for="input-a2" id="label-a2"></label>
+            <input class="input" id="input-a2" type="text" maxlength="24">
+          </div>
+          <div class="setup-col">
+            <label class="label" for="input-teamB" data-i18n="teamB"></label>
+            <input class="input" id="input-teamB" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+            <label class="label" for="input-b1" id="label-b1"></label>
+            <input class="input" id="input-b1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+            <label class="label" for="input-b2" id="label-b2"></label>
+            <input class="input" id="input-b2" type="text" maxlength="24">
+          </div>
         </div>
-        <p class="hint muted" id="teams-hint"></p>
+        <p class="hint muted" id="teams-hint" style="margin-top: var(--space-3);"></p>
         <button class="btn btn-primary btn-block" id="btn-start" data-i18n="start"></button>
       </div>
     </section>
@@ -49,10 +53,9 @@
             <div class="team-name" id="team-name-b"></div>
           </div>
         </div>
-        <div class="player-order" id="player-order"></div>
+        <div class="dealer-line" id="dealer-line"></div>
         <div class="chip-row">
           <span class="chip" id="chip-round"></span>
-          <span class="chip" data-i18n="targetChip"></span>
         </div>
       </div>
 

@@ -352,30 +352,30 @@ body {
   font: var(--score-sm);
 }
 
-.player-order {
-  display: flex;
-  gap: var(--space-1);
-  margin-top: var(--space-2);
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
 }
 
-.order-chip {
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-1) 2px;
-  border-radius: var(--radius-s);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  font: var(--text-s);
+.dealer-line {
+  margin-top: var(--space-2);
   text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font: var(--text-s);
+  color: var(--text-tertiary);
+}
+
+.dealer-item {
   white-space: nowrap;
 }
 
-.order-chip.dealer {
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+.dealer-item + .dealer-item::before {
+  content: ' · ';
+  color: var(--text-tertiary);
+}
+
+.dealer-item.dealer {
+  color: var(--accent);
 }
 
 .input-compact {
