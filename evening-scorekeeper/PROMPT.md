@@ -12,7 +12,7 @@ Build a small, standalone web app that keeps score for a single evening of
 | Design system | Hand-rolled CSS inspired by Taiga UI, driven by design tokens in `:root` (styling is finetuned in a later pass) |
 | Device | Mobile-first, usable one-handed on a phone |
 | Languages | Dutch (default) + English, UI toggle, choice persisted |
-| Players | 4 players, 2 fixed teams; editable team names, defaults `Wulder` and `Zulder` |
+| Players | 4 players with editable names, 2 fixed teams (player 1 + 3 vs player 2 + 4); editable team names, defaults `Wulder` and `Zulder` |
 | Scoring input | Per round: points scored by each team (two numbers) |
 | Win condition | First team with a total **strictly over 120** wins. Exactly 120 does **not** win; play continues |
 | Persistence | localStorage; a reload mid-evening keeps the game; "New evening" resets |
@@ -28,14 +28,15 @@ Build a small, standalone web app that keeps score for a single evening of
 
 ## Views / flow
 
-1. **Setup** — team name inputs (defaults `Wulder` / `Zulder`), language toggle, "Start evening" button.
-2. **Scoring** — current totals for both teams, round number, two numeric inputs (points per team, `inputmode="numeric"`), "Add round" button, "Undo last round", a round history list (past rounds editable/deletable, totals recomputed), language toggle. After every change: if a team's total is `> 120`, go to Final. If a team is at exactly `120`, stay on Scoring — the game is not won yet.
+1. **Setup** — team name inputs (defaults `Wulder` / `Zulder`), 4 player name inputs, hint showing the fixed partnerships, language toggle, "Start evening" button.
+2. **Scoring** — current totals for both teams, the player order with the current dealer highlighted (dealer rotates clockwise = next player each completed round, i.e. `dealer = rounds.length % 4`), round number, two numeric inputs (points per team, `inputmode="numeric"`), a multiplier button cycling ×1 → ×2 → ×4 (double / counter-double, applies to that round's points and is shown in the round summary), "Add round" button, "Undo last round", a round history list (past rounds editable/deletable, totals recomputed), language toggle. The whole scoring view (scores, order, inputs, buttons) must fit one default smartphone screen in portrait without scrolling; history may fall below the fold. After every change: if a team's total is `> 120`, go to Final. If a team is at exactly `120`, stay on Scoring — the game is not won yet.
 3. **Final** — winner banner, final totals, full round-by-round breakdown, "New evening" button (clears state, back to Setup).
 
 ## Scoring rules
 
-- State shape: `{ teamA: { name, total }, teamB: { name, total }, rounds: [{ a, b }], lang, phase }`
-- Adding a round pushes `{ a, b }` and adds both to the totals.
+- State shape: `{ phase, lang, teamA, teamB, players: [4 names], rounds: [{ a, b, mult }] }` (totals derived from rounds)
+- Adding a round pushes `{ a, b, mult }`; totals add `a * mult` and `b * mult`. `mult` is 1, 2 (doubled) or 4 (countered).
+- Dealer: derived as `rounds.length % 4`, displayed as a highlighted chip in the player order; rotates clockwise each round until the game is won.
 - Win check after every add/edit/delete: `total > 120` → that team wins. `total === 120` → not won.
 - No per-round validation: 120 is only the winning threshold, rounds may total anything. The only validation is that points are integers ≥ 0.
 

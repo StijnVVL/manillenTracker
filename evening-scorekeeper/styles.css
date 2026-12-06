@@ -53,6 +53,7 @@
   --h5: bold 1.5rem/1.75rem var(--font);
   --h4: bold 1.75rem/2rem var(--font);
   --score: bold 3.125rem/3.5rem var(--font);
+  --score-sm: bold 2.5rem/2.75rem var(--font);
 
   --duration: 0.3s;
   --disabled-opacity: 0.56;
@@ -207,8 +208,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: var(--space-4);
-  padding-bottom: var(--space-3);
+  padding-top: var(--space-3);
+  padding-bottom: var(--space-2);
 }
 
 .app-title {
@@ -341,4 +342,48 @@ body {
 .final-line {
   font: var(--text-m);
   margin-top: var(--space-1);
+}
+
+.score-card {
+  padding: var(--pad-m);
+}
+
+.score-card .score {
+  font: var(--score-sm);
+}
+
+.player-order {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.order-chip {
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-1) 2px;
+  border-radius: var(--radius-s);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font: var(--text-s);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-chip.dealer {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.input-compact {
+  min-height: var(--h-m);
+  font: var(--h5);
+  text-align: center;
+}
+
+.hint.muted {
+  color: var(--text-tertiary);
 }

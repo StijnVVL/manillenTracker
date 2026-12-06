@@ -19,9 +19,20 @@
     <section id="view-setup" class="view" hidden>
       <div class="card">
         <label class="label" for="input-teamA" data-i18n="teamA"></label>
-        <input class="input" id="input-teamA" type="text" maxlength="24" style="margin-bottom: var(--space-3);">
+        <input class="input" id="input-teamA" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
         <label class="label" for="input-teamB" data-i18n="teamB"></label>
-        <input class="input" id="input-teamB" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <input class="input" id="input-teamB" type="text" maxlength="24" style="margin-bottom: var(--space-3);">
+        <div id="player-inputs">
+          <label class="label" for="input-p1" id="label-p1"></label>
+          <input class="input" id="input-p1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+          <label class="label" for="input-p2" id="label-p2"></label>
+          <input class="input" id="input-p2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+          <label class="label" for="input-p3" id="label-p3"></label>
+          <input class="input" id="input-p3" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+          <label class="label" for="input-p4" id="label-p4"></label>
+          <input class="input" id="input-p4" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        </div>
+        <p class="hint muted" id="teams-hint"></p>
         <button class="btn btn-primary btn-block" id="btn-start" data-i18n="start"></button>
       </div>
     </section>
@@ -38,28 +49,30 @@
             <div class="team-name" id="team-name-b"></div>
           </div>
         </div>
+        <div class="player-order" id="player-order"></div>
         <div class="chip-row">
           <span class="chip" id="chip-round"></span>
           <span class="chip" data-i18n="targetChip"></span>
         </div>
       </div>
 
-      <div class="card" style="margin-top: var(--space-3);">
+      <div class="card" style="margin-top: var(--space-2);">
         <label class="label" for="input-a" id="label-a"></label>
-        <input class="input input-score" id="input-a" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-3);">
+        <input class="input input-compact" id="input-a" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
         <label class="label" for="input-b" id="label-b"></label>
-        <input class="input input-score" id="input-b" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+        <input class="input input-compact" id="input-b" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
         <p class="hint" id="hint" hidden></p>
         <button class="btn btn-primary btn-block" id="btn-add"></button>
         <div class="btn-row">
+          <button class="btn btn-secondary" id="btn-mult"></button>
           <button class="btn btn-secondary" id="btn-cancel-edit" data-i18n="cancelEdit" hidden></button>
           <button class="btn btn-secondary" id="btn-undo" data-i18n="undoLast"></button>
         </div>
       </div>
 
-      <div class="card" style="margin-top: var(--space-3);">
+      <div class="card" style="margin-top: var(--space-2);">
         <h2 class="history-title" data-i18n="history"></h2>
-        <p class="hint" id="no-rounds" data-i18n="noRounds" hidden></p>
+        <p class="hint muted" id="no-rounds" data-i18n="noRounds" hidden></p>
         <ul class="history-list" id="history-list"></ul>
       </div>
     </section>

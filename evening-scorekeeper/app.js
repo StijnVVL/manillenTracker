@@ -1,24 +1,31 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
+const MULT_STEPS = [1, 2, 4];
 
-const defaultState = () => ({
+const defaultState = (lang = 'nl') => ({
   phase: 'setup',
-  lang: 'nl',
+  lang,
   teamA: 'Wulder',
   teamB: 'Zulder',
+  players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
   rounds: []
 });
 
 let state = load();
 let draftA = '';
 let draftB = '';
+let draftMult = 1;
 let editingIndex = null;
 
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
-    return { ...defaultState(), ...JSON.parse(raw) };
+    const s = { ...defaultState(), ...JSON.parse(raw) };
+    if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
+    if (!Array.isArray(s.rounds)) s.rounds = [];
+    s.rounds = s.rounds.map(r => ({ a: r.a || 0, b: r.b || 0, mult: r.mult || 1 }));
+    return s;
   } catch {
     return defaultState();
   }
@@ -29,7 +36,14 @@ function save() {
 }
 
 function totals() {
-  return state.rounds.reduce((t, r) => ({ a: t.a + r.a, b: t.b + r.b }), { a: 0, b: 0 });
+  return state.rounds.reduce(
+    (t, r) => ({ a: t.a + r.a * r.mult, b: t.b + r.b * r.mult }),
+    { a: 0, b: 0 }
+  );
+}
+
+function dealerIndex() {
+  return state.rounds.length % state.players.length;
 }
 
 function t(key, vars) {
@@ -45,6 +59,11 @@ function t(key, vars) {
 function teamName(side) {
   const name = side === 'a' ? state.teamA : state.teamB;
   return name.trim() || (side === 'a' ? 'Wulder' : 'Zulder');
+}
+
+function playerName(i) {
+  const name = state.players[i] && state.players[i].trim();
+  return name || I18N[state.lang].player.replace('{n}', i + 1);
 }
 
 function winner() {
@@ -79,6 +98,15 @@ function renderSetup() {
   const b = document.getElementById('input-teamB');
   if (document.activeElement !== a) a.value = state.teamA;
   if (document.activeElement !== b) b.value = state.teamB;
+  state.players.forEach((p, i) => {
+    const input = document.getElementById('input-p' + (i + 1));
+    document.getElementById('label-p' + (i + 1)).textContent = t('player', { n: i + 1 });
+    if (document.activeElement !== input) input.value = p;
+  });
+  document.getElementById('teams-hint').textContent = t('teamsHint', {
+    teamA: teamName('a'),
+    teamB: teamName('b')
+  });
 }
 
 function renderScoring() {
@@ -91,6 +119,13 @@ function renderScoring() {
   document.getElementById('label-a').textContent = t('pointsFor', { team: teamName('a') });
   document.getElementById('label-b').textContent = t('pointsFor', { team: teamName('b') });
 
+  const dealer = dealerIndex();
+  document.getElementById('player-order').innerHTML = state.players.map((_, i) => {
+    const isDealer = i === dealer;
+    const label = playerName(i) + (isDealer ? ' · ' + t('deals') : '');
+    return `<span class="order-chip${isDealer ? ' dealer' : ''}">${label}</span>`;
+  }).join('');
+
   const inputA = document.getElementById('input-a');
   const inputB = document.getElementById('input-b');
   if (document.activeElement !== inputA) inputA.value = draftA;
@@ -100,15 +135,15 @@ function renderScoring() {
   btnAdd.textContent = editingIndex === null
     ? t('addRound')
     : t('saveRound', { n: editingIndex + 1 });
+  document.getElementById('btn-mult').textContent = t('mult') + ' ×' + draftMult;
   document.getElementById('btn-cancel-edit').hidden = editingIndex === null;
   document.getElementById('btn-undo').disabled = state.rounds.length === 0;
 
-  const list = document.getElementById('history-list');
   document.getElementById('no-rounds').hidden = state.rounds.length > 0;
-  list.innerHTML = state.rounds.map((r, i) => `
+  document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b}</span>
+      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
       <span class="history-actions">
         <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
         <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
@@ -127,7 +162,7 @@ function renderFinal() {
   document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
-      <span class="history-score">${r.a} – ${r.b}</span>
+      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
     </li>
   `).join('');
 }
@@ -165,8 +200,15 @@ function bind() {
 
   const inputA = document.getElementById('input-teamA');
   const inputB = document.getElementById('input-teamB');
-  inputA.addEventListener('input', () => { state.teamA = inputA.value; save(); });
-  inputB.addEventListener('input', () => { state.teamB = inputB.value; save(); });
+  inputA.addEventListener('input', () => { state.teamA = inputA.value; save(); renderSetup(); });
+  inputB.addEventListener('input', () => { state.teamB = inputB.value; save(); renderSetup(); });
+
+  state.players.forEach((_, i) => {
+    document.getElementById('input-p' + (i + 1)).addEventListener('input', ev => {
+      state.players[i] = ev.target.value;
+      save();
+    });
+  });
 
   document.getElementById('btn-start').addEventListener('click', () => {
     state.phase = 'scoring';
@@ -179,6 +221,12 @@ function bind() {
   scoreA.addEventListener('input', () => { draftA = scoreA.value; });
   scoreB.addEventListener('input', () => { draftB = scoreB.value; });
 
+  document.getElementById('btn-mult').addEventListener('click', () => {
+    const next = MULT_STEPS.indexOf(draftMult) + 1;
+    draftMult = MULT_STEPS[next % MULT_STEPS.length];
+    render();
+  });
+
   document.getElementById('btn-add').addEventListener('click', () => {
     const a = parsePoints(draftA);
     const b = parsePoints(draftB);
@@ -189,13 +237,14 @@ function bind() {
       return;
     }
     if (editingIndex === null) {
-      state.rounds.push({ a, b });
+      state.rounds.push({ a, b, mult: draftMult });
     } else {
-      state.rounds[editingIndex] = { a, b };
+      state.rounds[editingIndex] = { a, b, mult: draftMult };
       editingIndex = null;
     }
     draftA = '';
     draftB = '';
+    draftMult = 1;
     save();
     render();
   });
@@ -204,6 +253,7 @@ function bind() {
     editingIndex = null;
     draftA = '';
     draftB = '';
+    draftMult = 1;
     render();
   });
 
@@ -223,6 +273,7 @@ function bind() {
       const r = state.rounds[editingIndex];
       draftA = String(r.a);
       draftB = String(r.b);
+      draftMult = r.mult;
       render();
       document.getElementById('input-a').focus();
     } else if (deleteBtn) {
@@ -232,6 +283,7 @@ function bind() {
         editingIndex = null;
         draftA = '';
         draftB = '';
+        draftMult = 1;
       } else if (editingIndex !== null && editingIndex > i) {
         editingIndex--;
       }
@@ -246,6 +298,7 @@ function bind() {
     editingIndex = null;
     draftA = '';
     draftB = '';
+    draftMult = 1;
     save();
     render();
   });
