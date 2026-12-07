@@ -182,14 +182,18 @@ function renderScoring() {
     const winB = r.b > r.a;
     return `
     <li class="history-item">
-      <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
-      <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
-      <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
-      ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
-      <span class="history-actions">
-        <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
-        <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
-      </span>
+      <details class="round-details">
+        <summary class="round-summary">
+          <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
+          <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
+          <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+          ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
+        </summary>
+        <div class="round-actions">
+          <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
+          <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
+        </div>
+      </details>
     </li>
   `;
   }).join('');

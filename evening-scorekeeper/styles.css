@@ -315,9 +315,6 @@ body {
 }
 
 .history-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--border);
 }
@@ -337,9 +334,34 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.history-actions {
+.round-details summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.round-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.round-details summary::after {
+  content: '▸';
+  margin-left: auto;
+  color: var(--text-tertiary);
+  transition: transform var(--duration);
+}
+
+.round-details[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.round-actions {
   display: flex;
   gap: var(--space-1);
+  justify-content: flex-end;
+  padding-top: var(--space-2);
 }
 
 .mini-btn {
