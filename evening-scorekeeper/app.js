@@ -25,7 +25,11 @@ function load() {
     const s = { ...defaultState(), ...JSON.parse(raw) };
     if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
     if (!Array.isArray(s.rounds)) s.rounds = [];
-    s.rounds = s.rounds.map(r => ({ a: r.a || 0, b: r.b || 0, mult: MULT_STEPS.includes(r.mult) ? r.mult : MULT_STEPS[0] }));
+    s.rounds = s.rounds.map((r, i) => {
+      const flatPrev = i > 0 && s.rounds[i - 1] && s.rounds[i - 1].a === 0 && s.rounds[i - 1].b === 0;
+      const allowed = flatPrev ? [2, 4] : MULT_STEPS;
+      return { a: r.a || 0, b: r.b || 0, mult: allowed.includes(r.mult) ? r.mult : allowed[0] };
+    });
     if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
     return s;
   } catch {
@@ -50,6 +54,17 @@ function dealerIndex() {
 
 function roundDealer(i) {
   return (state.firstDealer + i) % state.players.length;
+}
+
+function isFlat(r) {
+  return r.a === 0 && r.b === 0;
+}
+
+function multSteps() {
+  const flatPrev = editingIndex !== null
+    ? editingIndex > 0 && isFlat(state.rounds[editingIndex - 1])
+    : state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
+  return flatPrev ? [2, 4] : MULT_STEPS;
 }
 
 function t(key, vars) {
@@ -148,24 +163,36 @@ function renderScoring() {
   btnAdd.textContent = editingIndex === null
     ? t('addRound')
     : t('saveRound', { n: editingIndex + 1 });
+  const steps = multSteps();
+  if (!steps.includes(draftMult)) draftMult = steps[0];
   document.getElementById('btn-mult').textContent = draftMult === 1
     ? t('noDouble')
     : t('mult') + ' ×' + draftMult;
   document.getElementById('btn-cancel-edit').hidden = editingIndex === null;
   document.getElementById('btn-undo').disabled = state.rounds.length === 0;
 
+  const hint = document.getElementById('hint');
+  const forcedDouble = editingIndex === null && state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
+  hint.hidden = !forcedDouble;
+  if (forcedDouble) hint.textContent = t('flatNext');
+
   document.getElementById('no-rounds').hidden = state.rounds.length > 0;
-  document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => `
+  document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => {
+    const winA = r.a > r.b;
+    const winB = r.b > r.a;
+    return `
     <li class="history-item">
-      <span class="history-round">${t('round')} ${i + 1}</span>
+      <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
       <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
-      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
       <span class="history-actions">
         <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
         <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
       </span>
     </li>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function renderFinal() {
@@ -175,13 +202,18 @@ function renderFinal() {
   document.getElementById('final-line').textContent = t('finalLine', {
     a, b, n: state.rounds.length
   });
-  document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => `
+  document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => {
+    const winA = r.a > r.b;
+    const winB = r.b > r.a;
+    return `
     <li class="history-item">
-      <span class="history-round">${t('round')} ${i + 1}</span>
+      <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
       <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
-      <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
     </li>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function render() {
@@ -251,8 +283,9 @@ function bind() {
   scoreB.addEventListener('input', () => { draftB = scoreB.value; });
 
   document.getElementById('btn-mult').addEventListener('click', () => {
-    const next = MULT_STEPS.indexOf(draftMult) + 1;
-    draftMult = MULT_STEPS[next % MULT_STEPS.length];
+    const steps = multSteps();
+    const next = steps.indexOf(draftMult) + 1;
+    draftMult = steps[next % steps.length];
     render();
   });
 

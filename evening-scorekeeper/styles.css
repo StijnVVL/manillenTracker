@@ -398,3 +398,25 @@ body {
   color: var(--text-secondary);
   white-space: nowrap;
 }
+
+.history-score .win-a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.history-score .win-b {
+  color: var(--accent-2);
+  font-weight: 700;
+}
+
+.chip-flat {
+  color: var(--warning);
+}
+
+.chip-a {
+  color: var(--accent);
+}
+
+.chip-b {
+  color: var(--accent-2);
+}
