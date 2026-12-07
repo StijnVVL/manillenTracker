@@ -242,6 +242,26 @@ body {
   box-shadow: var(--shadow-s);
 }
 
+.lang-toggle[hidden] {
+  display: none;
+}
+
+.app-footer {
+  text-align: center;
+  padding-bottom: var(--space-4);
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  color: var(--text-tertiary);
+  font: var(--text-s);
+  font-family: var(--font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .view[hidden] {
   display: none;
 }

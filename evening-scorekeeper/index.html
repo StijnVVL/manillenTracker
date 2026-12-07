@@ -9,7 +9,7 @@
 <body>
   <header class="container app-header">
     <h1 class="app-title" data-i18n="appTitle"></h1>
-    <div class="lang-toggle">
+    <div class="lang-toggle" hidden>
       <button class="lang-btn" data-lang="nl">NL</button>
       <button class="lang-btn" data-lang="en">EN</button>
     </div>
@@ -100,6 +100,10 @@
       <button class="btn btn-secondary btn-block" id="btn-new" data-i18n="newEvening" style="margin-top: var(--space-3);"></button>
     </section>
   </main>
+
+  <footer class="container app-footer" id="app-footer" hidden>
+    <button class="link-btn" id="btn-clear" data-i18n="clearSession"></button>
+  </footer>
 
   <script src="i18n.js"></script>
   <script src="app.js"></script>

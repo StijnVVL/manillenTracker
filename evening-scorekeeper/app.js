@@ -219,6 +219,7 @@ function renderFinal() {
 function render() {
   applyStaticText();
   checkWin();
+  document.getElementById('app-footer').hidden = state.phase === 'setup' || state.phase === 'dealer';
   if (state.phase === 'final') {
     showView('final');
     renderFinal();
@@ -352,6 +353,11 @@ function bind() {
       save();
       render();
     }
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
   });
 
   document.getElementById('btn-new').addEventListener('click', () => {

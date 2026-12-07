@@ -26,7 +26,8 @@ const I18N = {
     wins: '{team} wint!',
     finalLine: '{a} – {b} na {n} rondes',
     newEvening: 'Nieuwe avond',
-    noRounds: 'Nog geen rondes gespeeld.'
+    noRounds: 'Nog geen rondes gespeeld.',
+    clearSession: 'Sessie wissen en opnieuw beginnen'
   },
   en: {
     appTitle: 'Scorekeeper',
@@ -55,6 +56,7 @@ const I18N = {
     wins: '{team} wins!',
     finalLine: '{a} – {b} after {n} rounds',
     newEvening: 'New evening',
-    noRounds: 'No rounds played yet.'
+    noRounds: 'No rounds played yet.',
+    clearSession: 'Clear session and start over'
   }
 };

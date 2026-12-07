@@ -11,7 +11,7 @@ Build a small, standalone web app that keeps score for a single evening of
 | Tech | Plain HTML + CSS + JS. No framework, no build step, no dependencies |
 | Design system | Hand-rolled CSS inspired by Taiga UI, driven by design tokens in `:root` (styling is finetuned in a later pass) |
 | Device | Mobile-first, usable one-handed on a phone |
-| Languages | Dutch (default) + English, UI toggle, choice persisted |
+| Languages | Dutch (default) + English via i18n; the top-right toggle is hidden for now (logic kept), choice persisted |
 | Players | 4 players with editable names, 2 fixed teams (player 1 + 3 vs player 2 + 4); editable team names, defaults `Wulder` and `Zulder` |
 | Scoring input | Per round: points scored by each team (two numbers) |
 | Win condition | First team with a total **strictly over 120** wins. Exactly 120 does **not** win; play continues |
@@ -32,6 +32,8 @@ Build a small, standalone web app that keeps score for a single evening of
 2. **Dealer pick** — one button per player (the 4 named players); selecting one sets `firstDealer` and starts the game (phase → scoring).
 3. **Scoring** — current totals for both teams, a subtle one-line dealer indication (`○ Name · ● Name` bullets, filled accent bullet = current dealer; dealer rotates clockwise each completed round, `dealer = (firstDealer + rounds.length) % 4`), round number chip (no target chip), two numeric inputs (points per team, `inputmode="numeric"`), a multiplier button cycling ×1 → ×2 → ×4 (×1 labeled "Geen verdubbeling"/"No doubling"; ×2 = double, ×4 = counter-double; applies to that round's points and shown in the round summary when > 1), "Add round" button, "Undo last round", a round history list (each row shows round number, a `Plat`/`Flat` chip on 0–0 rounds, the round's dealer `● name`, the score with the winning team's points highlighted in its team color plus a chip with the winning team's name, and ×2/×4 when doubled; past rounds editable/deletable, totals recomputed), language toggle. The whole scoring view (scores, dealer line, inputs, buttons) must fit one default smartphone screen in portrait without scrolling; history may fall below the fold. After every change: if a team's total is `> 120`, go to Final. If a team is at exactly `120`, stay on Scoring — the game is not won yet.
 4. **Final** — winner banner, final totals, full round-by-round breakdown, "New evening" button (clears state, back to Setup).
+
+A small footer link ("Sessie wissen en opnieuw beginnen" / "Clear session and start over") is shown on the scoring and final views; it wipes localStorage and reloads to a fresh Setup.
 
 ## Scoring rules
 
