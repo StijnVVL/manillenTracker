@@ -168,8 +168,6 @@ function renderScoring() {
   document.getElementById('btn-mult').textContent = draftMult === 1
     ? t('noDouble')
     : t('mult') + ' ×' + draftMult;
-  document.getElementById('btn-cancel-edit').hidden = editingIndex === null;
-  document.getElementById('btn-undo').disabled = state.rounds.length === 0;
 
   const hint = document.getElementById('hint');
   const forcedDouble = editingIndex === null && state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
@@ -192,6 +190,7 @@ function renderScoring() {
         <div class="round-actions">
           <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
           <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
+          ${i === state.rounds.length - 1 ? `<button class="mini-btn danger" data-undo-last>${t('undoLast')}</button>` : ''}
         </div>
       </details>
     </li>
@@ -316,26 +315,17 @@ function bind() {
     render();
   });
 
-  document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-    editingIndex = null;
-    draftA = '';
-    draftB = '';
-    draftMult = MULT_STEPS[0];
-    render();
-  });
-
-  document.getElementById('btn-undo').addEventListener('click', () => {
-    if (state.rounds.length === 0) return;
-    state.rounds.pop();
-    if (editingIndex === state.rounds.length) editingIndex = null;
-    save();
-    render();
-  });
-
   document.getElementById('history-list').addEventListener('click', ev => {
     const editBtn = ev.target.closest('[data-edit]');
     const deleteBtn = ev.target.closest('[data-delete]');
-    if (editBtn) {
+    const undoBtn = ev.target.closest('[data-undo-last]');
+    if (undoBtn) {
+      if (state.rounds.length === 0) return;
+      state.rounds.pop();
+      if (editingIndex === state.rounds.length) editingIndex = null;
+      save();
+      render();
+    } else if (editBtn) {
       editingIndex = Number(editBtn.dataset.edit);
       const r = state.rounds[editingIndex];
       draftA = String(r.a);

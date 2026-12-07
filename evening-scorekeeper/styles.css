@@ -287,16 +287,6 @@ body {
   margin-top: var(--space-3);
 }
 
-.btn-row {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.btn-row .btn {
-  flex: 1;
-}
-
 .hint {
   font: var(--text-s);
   color: var(--warning);
