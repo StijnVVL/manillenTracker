@@ -8,6 +8,7 @@ const defaultState = (lang = 'nl') => ({
   teamA: 'Wulder',
   teamB: 'Zulder',
   players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
+  firstDealer: 0,
   rounds: []
 });
 
@@ -25,6 +26,7 @@ function load() {
     if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
     if (!Array.isArray(s.rounds)) s.rounds = [];
     s.rounds = s.rounds.map(r => ({ a: r.a || 0, b: r.b || 0, mult: MULT_STEPS.includes(r.mult) ? r.mult : MULT_STEPS[0] }));
+    if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
     return s;
   } catch {
     return defaultState();
@@ -43,7 +45,11 @@ function totals() {
 }
 
 function dealerIndex() {
-  return state.rounds.length % state.players.length;
+  return (state.firstDealer + state.rounds.length) % state.players.length;
+}
+
+function roundDealer(i) {
+  return (state.firstDealer + i) % state.players.length;
 }
 
 function t(key, vars) {
@@ -88,7 +94,7 @@ function applyStaticText() {
 }
 
 function showView(name) {
-  ['setup', 'scoring', 'final'].forEach(v => {
+  ['setup', 'dealer', 'scoring', 'final'].forEach(v => {
     document.getElementById('view-' + v).hidden = v !== name;
   });
 }
@@ -110,6 +116,12 @@ function renderSetup() {
     teamA: teamName('a'),
     teamB: teamName('b')
   });
+}
+
+function renderDealerPick() {
+  document.getElementById('dealer-pick').innerHTML = state.players.map((_, i) =>
+    `<button class="btn btn-secondary btn-block" data-dealer="${i}">${playerName(i)}</button>`
+  ).join('');
 }
 
 function renderScoring() {
@@ -146,6 +158,7 @@ function renderScoring() {
   document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
+      <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
       <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
       <span class="history-actions">
         <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
@@ -165,6 +178,7 @@ function renderFinal() {
   document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => `
     <li class="history-item">
       <span class="history-round">${t('round')} ${i + 1}</span>
+      <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
       <span class="history-score">${r.a} – ${r.b}${r.mult > 1 ? ' ×' + r.mult : ''}</span>
     </li>
   `).join('');
@@ -176,6 +190,9 @@ function render() {
   if (state.phase === 'final') {
     showView('final');
     renderFinal();
+  } else if (state.phase === 'dealer') {
+    showView('dealer');
+    renderDealerPick();
   } else if (state.phase === 'scoring') {
     showView('scoring');
     renderScoring();
@@ -214,6 +231,15 @@ function bind() {
   });
 
   document.getElementById('btn-start').addEventListener('click', () => {
+    state.phase = 'dealer';
+    save();
+    render();
+  });
+
+  document.getElementById('dealer-pick').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-dealer]');
+    if (!btn) return;
+    state.firstDealer = Number(btn.dataset.dealer);
     state.phase = 'scoring';
     save();
     render();

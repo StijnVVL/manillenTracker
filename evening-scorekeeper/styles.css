@@ -387,3 +387,14 @@ body {
 .hint.muted {
   color: var(--text-tertiary);
 }
+
+.dealer-pick {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.history-dealer {
+  font: var(--text-s);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
