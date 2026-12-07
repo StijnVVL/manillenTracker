@@ -1,0 +1,370 @@
+const STORAGE_KEY = 'manillen-evening-v1';
+const WIN_THRESHOLD = 120;
+const MULT_STEPS = [1, 2, 4];
+
+const defaultState = (lang = 'nl') => ({
+  phase: 'setup',
+  lang,
+  teamA: 'Wulder',
+  teamB: 'Zulder',
+  players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
+  firstDealer: 0,
+  rounds: []
+});
+
+let state = load();
+let draftA = '';
+let draftB = '';
+let draftMult = MULT_STEPS[0];
+let editingIndex = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const s = { ...defaultState(), ...JSON.parse(raw) };
+    if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
+    if (!Array.isArray(s.rounds)) s.rounds = [];
+    s.rounds = s.rounds.map((r, i) => {
+      const flatPrev = i > 0 && s.rounds[i - 1] && s.rounds[i - 1].a === 0 && s.rounds[i - 1].b === 0;
+      const allowed = flatPrev ? [2, 4] : MULT_STEPS;
+      return { a: r.a || 0, b: r.b || 0, mult: allowed.includes(r.mult) ? r.mult : allowed[0] };
+    });
+    if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
+    return s;
+  } catch {
+    return defaultState();
+  }
+}
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function totals() {
+  return state.rounds.reduce(
+    (t, r) => ({ a: t.a + r.a * r.mult, b: t.b + r.b * r.mult }),
+    { a: 0, b: 0 }
+  );
+}
+
+function dealerIndex() {
+  return (state.firstDealer + state.rounds.length) % state.players.length;
+}
+
+function roundDealer(i) {
+  return (state.firstDealer + i) % state.players.length;
+}
+
+function isFlat(r) {
+  return r.a === 0 && r.b === 0;
+}
+
+function multSteps() {
+  const flatPrev = editingIndex !== null
+    ? editingIndex > 0 && isFlat(state.rounds[editingIndex - 1])
+    : state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
+  return flatPrev ? [2, 4] : MULT_STEPS;
+}
+
+function t(key, vars) {
+  let s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.nl[key] || key;
+  if (vars) {
+    for (const [k, v] of Object.entries(vars)) {
+      s = s.replaceAll('{' + k + '}', v);
+    }
+  }
+  return s;
+}
+
+function teamName(side) {
+  const name = side === 'a' ? state.teamA : state.teamB;
+  return name.trim() || (side === 'a' ? 'Wulder' : 'Zulder');
+}
+
+function playerName(i) {
+  const name = state.players[i] && state.players[i].trim();
+  return name || I18N[state.lang].player.replace('{n}', i + 1);
+}
+
+function winner() {
+  const { a, b } = totals();
+  if (a > WIN_THRESHOLD) return 'a';
+  if (b > WIN_THRESHOLD) return 'b';
+  return null;
+}
+
+function checkWin() {
+  if (winner()) state.phase = 'final';
+}
+
+function applyStaticText() {
+  document.documentElement.lang = state.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.lang === state.lang);
+  });
+}
+
+function showView(name) {
+  ['setup', 'dealer', 'scoring', 'final'].forEach(v => {
+    document.getElementById('view-' + v).hidden = v !== name;
+  });
+}
+
+const PLAYER_INPUT_IDS = ['input-a1', 'input-b1', 'input-a2', 'input-b2'];
+
+function renderSetup() {
+  const teamA = document.getElementById('input-teamA');
+  const teamB = document.getElementById('input-teamB');
+  if (document.activeElement !== teamA) teamA.value = state.teamA;
+  if (document.activeElement !== teamB) teamB.value = state.teamB;
+  PLAYER_INPUT_IDS.forEach((id, i) => {
+    const input = document.getElementById(id);
+    const label = document.getElementById('label-' + id.slice(6));
+    label.textContent = t('player', { n: (i % 2) + 1 });
+    if (document.activeElement !== input) input.value = state.players[i];
+  });
+  document.getElementById('teams-hint').textContent = t('teamsHint', {
+    teamA: teamName('a'),
+    teamB: teamName('b')
+  });
+}
+
+function renderDealerPick() {
+  document.getElementById('dealer-pick').innerHTML = state.players.map((_, i) =>
+    `<button class="btn btn-secondary btn-block" data-dealer="${i}">${playerName(i)}</button>`
+  ).join('');
+}
+
+function renderScoring() {
+  const { a, b } = totals();
+  document.getElementById('score-a').textContent = a;
+  document.getElementById('score-b').textContent = b;
+  document.getElementById('team-name-a').textContent = teamName('a');
+  document.getElementById('team-name-b').textContent = teamName('b');
+  document.getElementById('chip-round').textContent = t('round') + ' ' + (state.rounds.length + 1);
+  document.getElementById('label-a').textContent = t('pointsFor', { team: teamName('a') });
+  document.getElementById('label-b').textContent = t('pointsFor', { team: teamName('b') });
+
+  const dealer = dealerIndex();
+  document.getElementById('dealer-line').innerHTML = state.players.map((_, i) =>
+    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+  ).join('');
+
+  const inputA = document.getElementById('input-a');
+  const inputB = document.getElementById('input-b');
+  if (document.activeElement !== inputA) inputA.value = draftA;
+  if (document.activeElement !== inputB) inputB.value = draftB;
+
+  const btnAdd = document.getElementById('btn-add');
+  btnAdd.textContent = editingIndex === null
+    ? t('addRound')
+    : t('saveRound', { n: editingIndex + 1 });
+  const steps = multSteps();
+  if (!steps.includes(draftMult)) draftMult = steps[0];
+  document.getElementById('btn-mult').textContent = draftMult === 1
+    ? t('noDouble')
+    : t('mult') + ' ×' + draftMult;
+
+  const hint = document.getElementById('hint');
+  const forcedDouble = editingIndex === null && state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
+  hint.hidden = !forcedDouble;
+  if (forcedDouble) hint.textContent = t('flatNext');
+
+  document.getElementById('no-rounds').hidden = state.rounds.length > 0;
+  document.getElementById('history-list').innerHTML = state.rounds.map((r, i) => {
+    const winA = r.a > r.b;
+    const winB = r.b > r.a;
+    return `
+    <li class="history-item">
+      <details class="round-details">
+        <summary class="round-summary">
+          <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
+          <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
+          <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+          ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
+        </summary>
+        <div class="round-actions">
+          <button class="mini-btn" data-edit="${i}">${t('edit')}</button>
+          <button class="mini-btn danger" data-delete="${i}">${t('delete')}</button>
+          ${i === state.rounds.length - 1 ? `<button class="mini-btn danger" data-undo-last>${t('undoLast')}</button>` : ''}
+        </div>
+      </details>
+    </li>
+  `;
+  }).join('');
+}
+
+function renderFinal() {
+  const { a, b } = totals();
+  const w = winner();
+  document.getElementById('winner-title').textContent = t('wins', { team: teamName(w) });
+  document.getElementById('final-line').textContent = t('finalLine', {
+    a, b, n: state.rounds.length
+  });
+  document.getElementById('final-list').innerHTML = state.rounds.map((r, i) => {
+    const winA = r.a > r.b;
+    const winB = r.b > r.a;
+    return `
+    <li class="history-item">
+      <span class="history-round">${t('round')} ${i + 1}${isFlat(r) ? ` <span class="chip chip-flat">${t('flat')}</span>` : ''}</span>
+      <span class="history-dealer">● ${playerName(roundDealer(i))}</span>
+      <span class="history-score"><span class="${winA ? 'win-a' : ''}">${r.a}</span> – <span class="${winB ? 'win-b' : ''}">${r.b}</span>${r.mult > 1 ? ' ×' + r.mult : ''}</span>
+      ${winA || winB ? `<span class="chip ${winA ? 'chip-a' : 'chip-b'}">${teamName(winA ? 'a' : 'b')}</span>` : ''}
+    </li>
+  `;
+  }).join('');
+}
+
+function render() {
+  applyStaticText();
+  checkWin();
+  document.getElementById('app-footer').hidden = state.phase === 'setup' || state.phase === 'dealer';
+  if (state.phase === 'final') {
+    showView('final');
+    renderFinal();
+  } else if (state.phase === 'dealer') {
+    showView('dealer');
+    renderDealerPick();
+  } else if (state.phase === 'scoring') {
+    showView('scoring');
+    renderScoring();
+  } else {
+    showView('setup');
+    renderSetup();
+  }
+}
+
+function parsePoints(value) {
+  if (value === '') return null;
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 0) return null;
+  return n;
+}
+
+function bind() {
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.lang = btn.dataset.lang;
+      save();
+      render();
+    });
+  });
+
+  const teamA = document.getElementById('input-teamA');
+  const teamB = document.getElementById('input-teamB');
+  teamA.addEventListener('input', () => { state.teamA = teamA.value; save(); renderSetup(); });
+  teamB.addEventListener('input', () => { state.teamB = teamB.value; save(); renderSetup(); });
+
+  PLAYER_INPUT_IDS.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', ev => {
+      state.players[i] = ev.target.value;
+      save();
+    });
+  });
+
+  document.getElementById('btn-start').addEventListener('click', () => {
+    state.phase = 'dealer';
+    save();
+    render();
+  });
+
+  document.getElementById('dealer-pick').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-dealer]');
+    if (!btn) return;
+    state.firstDealer = Number(btn.dataset.dealer);
+    state.phase = 'scoring';
+    save();
+    render();
+  });
+
+  const scoreA = document.getElementById('input-a');
+  const scoreB = document.getElementById('input-b');
+  scoreA.addEventListener('input', () => { draftA = scoreA.value; });
+  scoreB.addEventListener('input', () => { draftB = scoreB.value; });
+
+  document.getElementById('btn-mult').addEventListener('click', () => {
+    const steps = multSteps();
+    const next = steps.indexOf(draftMult) + 1;
+    draftMult = steps[next % steps.length];
+    render();
+  });
+
+  document.getElementById('btn-add').addEventListener('click', () => {
+    const a = parsePoints(draftA);
+    const b = parsePoints(draftB);
+    if (a === null || b === null) {
+      const hint = document.getElementById('hint');
+      hint.hidden = false;
+      hint.textContent = t('invalidPoints');
+      return;
+    }
+    if (editingIndex === null) {
+      state.rounds.push({ a, b, mult: draftMult });
+    } else {
+      state.rounds[editingIndex] = { a, b, mult: draftMult };
+      editingIndex = null;
+    }
+    draftA = '';
+    draftB = '';
+    draftMult = MULT_STEPS[0];
+    save();
+    render();
+  });
+
+  document.getElementById('history-list').addEventListener('click', ev => {
+    const editBtn = ev.target.closest('[data-edit]');
+    const deleteBtn = ev.target.closest('[data-delete]');
+    const undoBtn = ev.target.closest('[data-undo-last]');
+    if (undoBtn) {
+      if (state.rounds.length === 0) return;
+      state.rounds.pop();
+      if (editingIndex === state.rounds.length) editingIndex = null;
+      save();
+      render();
+    } else if (editBtn) {
+      editingIndex = Number(editBtn.dataset.edit);
+      const r = state.rounds[editingIndex];
+      draftA = String(r.a);
+      draftB = String(r.b);
+      draftMult = r.mult;
+      render();
+      document.getElementById('input-a').focus();
+    } else if (deleteBtn) {
+      const i = Number(deleteBtn.dataset.delete);
+      state.rounds.splice(i, 1);
+      if (editingIndex === i) {
+        editingIndex = null;
+        draftA = '';
+        draftB = '';
+        draftMult = MULT_STEPS[0];
+      } else if (editingIndex !== null && editingIndex > i) {
+        editingIndex--;
+      }
+      save();
+      render();
+    }
+  });
+
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  });
+
+  document.getElementById('btn-new').addEventListener('click', () => {
+    state.phase = 'setup';
+    state.rounds = [];
+    editingIndex = null;
+    draftA = '';
+    draftB = '';
+    draftMult = MULT_STEPS[0];
+    save();
+    render();
+  });
+}
+
+bind();
+render();
