@@ -10,7 +10,7 @@
   <header class="container app-header">
     <button class="back-btn" id="btn-back" hidden aria-label="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <h1 class="app-title" data-i18n="appTitle"></h1>
-    <span></span>
+    <span class="game-pill" id="game-pill" hidden></span>
     <div class="lang-toggle" hidden>
       <button class="lang-btn" data-lang="nl">NL</button>
       <button class="lang-btn" data-lang="en">EN</button>
@@ -25,7 +25,20 @@
           <span data-i18n="manillen"></span>
           <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
         </button>
+        <button class="game-card" data-game="kleurenwiezen">
+          <span data-i18n="kleurenwiezen"></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="game-card" data-game="suites-trixes">
+          <span data-i18n="suites"></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
       </div>
+    </section>
+
+    <section id="view-soon" class="view" hidden>
+      <h2 class="home-title" data-i18n="soonTitle"></h2>
+      <p class="home-sub" id="soon-text"></p>
     </section>
 
     <section id="view-versions" class="view" hidden>

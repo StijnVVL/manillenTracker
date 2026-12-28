@@ -1,7 +1,7 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
 const MULT_STEPS = [1, 2, 4];
-const VIEWS = ['home', 'versions', 'setup', 'dealer', 'scoring', 'final'];
+const VIEWS = ['home', 'versions', 'soon', 'setup', 'dealer', 'scoring', 'final'];
 
 const defaultState = (lang = 'nl') => ({
   phase: 'home',
@@ -81,6 +81,10 @@ function t(key, vars) {
   return s;
 }
 
+function gameKey(game) {
+  return game === 'suites-trixes' ? 'suites' : game;
+}
+
 function teamName(side) {
   const name = side === 'a' ? state.teamA : state.teamB;
   return name.trim() || (side === 'a' ? 'Wulder' : 'Zulder');
@@ -113,6 +117,13 @@ function applyStaticText() {
   const back = document.getElementById('btn-back');
   back.hidden = state.phase === 'home';
   back.setAttribute('aria-label', t('back'));
+  const pill = document.getElementById('game-pill');
+  if (state.game && state.phase !== 'home') {
+    pill.hidden = false;
+    pill.textContent = t(gameKey(state.game));
+  } else {
+    pill.hidden = true;
+  }
 }
 
 function showView(name) {
@@ -240,7 +251,10 @@ function render() {
   checkWin();
   document.getElementById('btn-clear').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
   showView(state.phase);
-  if (state.phase === 'versions') renderVersions();
+  if (state.phase === 'soon') {
+    document.getElementById('soon-text').textContent = t('soonText', { game: t(gameKey(state.game)) });
+  }
+  else if (state.phase === 'versions') renderVersions();
   else if (state.phase === 'setup') renderSetup();
   else if (state.phase === 'dealer') renderDealerPick();
   else if (state.phase === 'scoring') renderScoring();
@@ -278,7 +292,7 @@ function bind() {
     if (!card) return;
     if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
     state.game = card.dataset.game;
-    state.phase = 'versions';
+    state.phase = state.game === 'manillen' ? 'versions' : 'soon';
     save();
     render();
   });

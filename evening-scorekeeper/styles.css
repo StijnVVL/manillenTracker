@@ -238,9 +238,19 @@ main.container {
   padding: 0;
   border: none;
   border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+  background: transparent;
   color: var(--text);
   cursor: pointer;
+}
+
+.game-pill {
+  justify-self: end;
+  font: var(--text-xs);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--pad-s);
+  white-space: nowrap;
 }
 
 .back-btn[hidden] {
