@@ -521,6 +521,21 @@ main.container {
   text-align: center;
 }
 
+.winner-row {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.winner-btn {
+  flex: 1;
+}
+
+.winner-btn.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 .hint.muted {
   color: var(--text-tertiary);
 }

@@ -16,8 +16,8 @@ const defaultState = (lang = 'nl') => ({
 });
 
 let state = load();
-let draftA = '';
-let draftB = '';
+let draftPoints = '';
+let draftWinner = 'a';
 let draftMult = MULT_STEPS[0];
 let editingIndex = null;
 
@@ -171,18 +171,18 @@ function renderScoring() {
   document.getElementById('team-name-a').textContent = teamName('a');
   document.getElementById('team-name-b').textContent = teamName('b');
   document.getElementById('chip-round').textContent = t('round') + ' ' + (state.rounds.length + 1);
-  document.getElementById('label-a').textContent = t('pointsFor', { team: teamName('a') });
-  document.getElementById('label-b').textContent = t('pointsFor', { team: teamName('b') });
 
   const dealer = dealerIndex();
   document.getElementById('dealer-line').innerHTML = state.players.map((_, i) =>
     `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
   ).join('');
 
-  const inputA = document.getElementById('input-a');
-  const inputB = document.getElementById('input-b');
-  if (document.activeElement !== inputA) inputA.value = draftA;
-  if (document.activeElement !== inputB) inputB.value = draftB;
+  const inputPoints = document.getElementById('input-points');
+  if (document.activeElement !== inputPoints) inputPoints.value = draftPoints;
+  document.getElementById('btn-win-a').textContent = teamName('a');
+  document.getElementById('btn-win-b').textContent = teamName('b');
+  document.getElementById('btn-win-a').classList.toggle('selected', draftWinner === 'a');
+  document.getElementById('btn-win-b').classList.toggle('selected', draftWinner === 'b');
 
   const btnAdd = document.getElementById('btn-add');
   btnAdd.textContent = editingIndex === null
@@ -332,10 +332,11 @@ function bind() {
     render();
   });
 
-  const scoreA = document.getElementById('input-a');
-  const scoreB = document.getElementById('input-b');
-  scoreA.addEventListener('input', () => { draftA = scoreA.value; });
-  scoreB.addEventListener('input', () => { draftB = scoreB.value; });
+  const scorePoints = document.getElementById('input-points');
+  scorePoints.addEventListener('input', () => { draftPoints = scorePoints.value; });
+
+  document.getElementById('btn-win-a').addEventListener('click', () => { draftWinner = 'a'; render(); });
+  document.getElementById('btn-win-b').addEventListener('click', () => { draftWinner = 'b'; render(); });
 
   document.getElementById('btn-mult').addEventListener('click', () => {
     const steps = multSteps();
@@ -345,22 +346,24 @@ function bind() {
   });
 
   document.getElementById('btn-add').addEventListener('click', () => {
-    const a = parsePoints(draftA);
-    const b = parsePoints(draftB);
-    if (a === null || b === null) {
+    const pts = parsePoints(draftPoints);
+    if (pts === null) {
       const hint = document.getElementById('hint');
       hint.hidden = false;
       hint.textContent = t('invalidPoints');
       return;
     }
+    const round = draftWinner === 'a'
+      ? { a: pts, b: 0, mult: draftMult }
+      : { a: 0, b: pts, mult: draftMult };
     if (editingIndex === null) {
-      state.rounds.push({ a, b, mult: draftMult });
+      state.rounds.push(round);
     } else {
-      state.rounds[editingIndex] = { a, b, mult: draftMult };
+      state.rounds[editingIndex] = round;
       editingIndex = null;
     }
-    draftA = '';
-    draftB = '';
+    draftPoints = '';
+    draftWinner = 'a';
     draftMult = MULT_STEPS[0];
     save();
     render();
@@ -379,18 +382,18 @@ function bind() {
     } else if (editBtn) {
       editingIndex = Number(editBtn.dataset.edit);
       const r = state.rounds[editingIndex];
-      draftA = String(r.a);
-      draftB = String(r.b);
+      draftWinner = r.a > 0 ? 'a' : 'b';
+      draftPoints = String(r.a > 0 ? r.a : r.b);
       draftMult = r.mult;
       render();
-      document.getElementById('input-a').focus();
+      document.getElementById('input-points').focus();
     } else if (deleteBtn) {
       const i = Number(deleteBtn.dataset.delete);
       state.rounds.splice(i, 1);
       if (editingIndex === i) {
         editingIndex = null;
-        draftA = '';
-        draftB = '';
+        draftPoints = '';
+        draftWinner = 'a';
         draftMult = MULT_STEPS[0];
       } else if (editingIndex !== null && editingIndex > i) {
         editingIndex--;
@@ -409,8 +412,8 @@ function bind() {
     state.phase = 'setup';
     state.rounds = [];
     editingIndex = null;
-    draftA = '';
-    draftB = '';
+    draftPoints = '';
+    draftWinner = 'a';
     draftMult = MULT_STEPS[0];
     save();
     render();

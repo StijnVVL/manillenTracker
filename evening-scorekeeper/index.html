@@ -102,12 +102,14 @@
       </div>
 
       <div class="card" style="margin-top: var(--space-2);">
-        <label class="label" for="input-a" id="label-a"></label>
-        <input class="input input-compact" id="input-a" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
-        <label class="label" for="input-b" id="label-b"></label>
-        <input class="input input-compact" id="input-b" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-points" data-i18n="pointsRound"></label>
+        <input class="input input-compact" id="input-points" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+        <div class="winner-row">
+          <button class="btn btn-secondary winner-btn" id="btn-win-a"></button>
+          <button class="btn btn-secondary winner-btn" id="btn-win-b"></button>
+        </div>
         <p class="hint" id="hint" hidden></p>
-        <button class="btn btn-secondary btn-block" id="btn-mult" style="margin-bottom: var(--space-2);"></button>
+        <button class="btn btn-secondary btn-block" id="btn-mult" style="margin-bottom: var(--space-2); margin-top: var(--space-2);"></button>
         <button class="btn btn-primary btn-block" id="btn-add"></button>
       </div>
 
