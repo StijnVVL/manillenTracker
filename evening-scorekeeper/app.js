@@ -379,6 +379,21 @@ function bind() {
     render();
   });
 
+  document.getElementById('btn-flat').addEventListener('click', () => {
+    const round = { a: 0, b: 0, mult: draftMult };
+    if (editingIndex === null) {
+      state.rounds.push(round);
+    } else {
+      state.rounds[editingIndex] = round;
+      editingIndex = null;
+    }
+    draftPoints = '';
+    draftWinner = 'a';
+    draftMult = MULT_STEPS[0];
+    save();
+    render();
+  });
+
   document.getElementById('history-list').addEventListener('click', ev => {
     const editBtn = ev.target.closest('[data-edit]');
     const deleteBtn = ev.target.closest('[data-delete]');
