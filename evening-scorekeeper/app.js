@@ -142,7 +142,7 @@ function renderSetup() {
 
 function renderVersions() {
   document.getElementById('breadcrumb').textContent =
-    t('homeTitle') + ' › ' + t(state.game === 'manillen' ? 'manillen' : 'manillen');
+    t('home') + ' › ' + t('manillen');
   const selected = state.version || '4';
   document.querySelectorAll('#view-versions [data-version]').forEach(card => {
     card.classList.toggle('selected', card.dataset.version === selected);

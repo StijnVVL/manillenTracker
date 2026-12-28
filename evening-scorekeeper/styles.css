@@ -228,8 +228,6 @@ body {
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   color: var(--text);
-  font-size: 1.25rem;
-  line-height: 1;
   cursor: pointer;
 }
 
@@ -244,7 +242,7 @@ body {
 
 .home-sub {
   color: var(--text-secondary);
-  margin: 0 0 var(--space-4);
+  margin: var(--space-4) 0;
 }
 
 .game-list {
@@ -264,7 +262,7 @@ body {
   border-radius: var(--radius-l);
   box-shadow: var(--shadow-s);
   color: var(--text);
-  font: var(--h6);
+  font: var(--text-l);
   font-family: var(--font);
   cursor: pointer;
   transition: border-color var(--duration), box-shadow var(--duration);

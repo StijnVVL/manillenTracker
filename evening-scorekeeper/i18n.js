@@ -1,7 +1,7 @@
 const I18N = {
   nl: {
     appTitle: 'Scorekeeper',
-    homeTitle: 'Scorekeeping',
+    home: 'Home',
     chooseGame: 'Kies welk spel je speelt',
     manillen: 'Manillen',
     chooseVersion: 'Kies de variant',
@@ -41,7 +41,7 @@ const I18N = {
   },
   en: {
     appTitle: 'Scorekeeper',
-    homeTitle: 'Scorekeeping',
+    home: 'Home',
     chooseGame: 'Choose which game you are playing',
     manillen: 'Manillen',
     chooseVersion: 'Choose the variant',
