@@ -268,7 +268,17 @@ function parsePoints(value) {
 
 function goHome() {
   if (state.phase === 'home') return;
-  if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+  if (state.rounds.length > 0) {
+    if (!window.confirm(t('confirmLeave'))) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = defaultState(state.lang);
+    editingIndex = null;
+    draftPoints = '';
+    draftWinner = 'a';
+    draftMult = MULT_STEPS[0];
+    render();
+    return;
+  }
   state.phase = 'home';
   save();
   render();
