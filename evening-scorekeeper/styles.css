@@ -310,12 +310,6 @@ main.container {
   display: block;
 }
 
-.breadcrumb {
-  font: var(--text-s);
-  color: var(--text-tertiary);
-  margin: var(--space-4) 0 var(--space-1);
-}
-
 .chip-default {
   color: var(--accent);
 }
