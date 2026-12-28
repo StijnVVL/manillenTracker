@@ -238,7 +238,7 @@ function renderFinal() {
 function render() {
   applyStaticText();
   checkWin();
-  document.getElementById('app-footer').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
+  document.getElementById('btn-clear').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
   showView(state.phase);
   if (state.phase === 'versions') renderVersions();
   else if (state.phase === 'setup') renderSetup();

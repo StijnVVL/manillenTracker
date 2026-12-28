@@ -71,7 +71,15 @@ body {
   font: var(--text-m);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
+
+main.container {
+  flex: 1 0 auto;
+  width: 100%;
+} 
 
 .container {
   max-width: 30rem;
@@ -206,15 +214,19 @@ body {
 }
 
 .app-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--h-m) 1fr var(--h-m);
   align-items: center;
-  gap: var(--space-2);
+  width: 100%;
   padding-top: var(--space-3);
   padding-bottom: var(--space-2);
 }
 
 .app-title {
-  flex: 1;
+  font: var(--h5);
+  color: var(--accent);
+  margin: 0;
+  justify-self: start;
 }
 
 .back-btn {
@@ -238,11 +250,6 @@ body {
 .home-title {
   font: var(--h4);
   margin: var(--space-4) 0 var(--space-1);
-}
-
-.home-sub {
-  color: var(--text-secondary);
-  margin: var(--space-4) 0;
 }
 
 .game-list {
@@ -285,9 +292,12 @@ body {
 .game-chevron {
   display: inline-flex;
   align-items: center;
-  line-height: 1;
+  justify-content: center;
   color: var(--text-tertiary);
-  font-size: 1.5rem;
+}
+
+.game-chevron svg {
+  display: block;
 }
 
 .breadcrumb {
@@ -300,20 +310,20 @@ body {
   color: var(--accent);
 }
 
-.credit {
+.app-footer {
+  width: 100%;
   text-align: center;
+  padding-bottom: var(--space-3);
+}
+
+.credit {
   font: var(--text-xs);
   color: var(--text-tertiary);
-  margin: var(--space-5) 0 0;
-}
-
-.app-title {
-  font: var(--h5);
-  margin: 0;
-}
+  margin: var(--space-2) 0 0;
+} 
 
 .lang-toggle {
-  margin-left: auto;
+  justify-self: end;
   display: flex;
   background: var(--bg-subtle);
   border-radius: var(--radius-s);
@@ -340,11 +350,6 @@ body {
 
 .lang-toggle[hidden] {
   display: none;
-}
-
-.app-footer {
-  text-align: center;
-  padding-bottom: var(--space-4);
 }
 
 .link-btn {
