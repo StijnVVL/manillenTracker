@@ -8,6 +8,7 @@
 </head>
 <body>
   <header class="container app-header">
+    <button class="back-btn" id="btn-back" data-i18n-aria="back" hidden>←</button>
     <h1 class="app-title" data-i18n="appTitle"></h1>
     <div class="lang-toggle" hidden>
       <button class="lang-btn" data-lang="nl">NL</button>
@@ -16,6 +17,27 @@
   </header>
 
   <main class="container">
+    <section id="view-home" class="view" hidden>
+      <h2 class="home-title" data-i18n="homeTitle"></h2>
+      <p class="home-sub" data-i18n="chooseGame"></p>
+      <div class="game-list" id="game-list">
+        <button class="game-card" data-game="manillen">
+          <span data-i18n="manillen"></span>
+          <span class="game-chevron">›</span>
+        </button>
+      </div>
+      <p class="credit" data-i18n="appBy"></p>
+    </section>
+
+    <section id="view-versions" class="view" hidden>
+      <h2 class="home-title" data-i18n="chooseVersion"></h2>
+      <div class="game-list">
+        <button class="game-card" data-version="4"><span data-i18n="v4"></span><span class="game-chevron">›</span></button>
+        <button class="game-card" data-version="3"><span data-i18n="v3"></span><span class="game-chevron">›</span></button>
+        <button class="game-card" data-version="2"><span data-i18n="v2"></span><span class="game-chevron">›</span></button>
+      </div>
+    </section>
+
     <section id="view-setup" class="view" hidden>
       <div class="card">
         <div class="setup-grid">

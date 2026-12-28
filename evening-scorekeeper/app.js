@@ -1,10 +1,13 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
 const MULT_STEPS = [1, 2, 4];
+const VIEWS = ['home', 'versions', 'setup', 'dealer', 'scoring', 'final'];
 
 const defaultState = (lang = 'nl') => ({
-  phase: 'setup',
+  phase: 'home',
   lang,
+  game: null,
+  version: null,
   teamA: 'Wulder',
   teamB: 'Zulder',
   players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
@@ -31,6 +34,7 @@ function load() {
       return { a: r.a || 0, b: r.b || 0, mult: allowed.includes(r.mult) ? r.mult : allowed[0] };
     });
     if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
+    if (!VIEWS.includes(s.phase)) s.phase = 'home';
     return s;
   } catch {
     return defaultState();
@@ -106,10 +110,13 @@ function applyStaticText() {
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.lang === state.lang);
   });
+  const back = document.getElementById('btn-back');
+  back.hidden = state.phase === 'home';
+  back.setAttribute('aria-label', t('back'));
 }
 
 function showView(name) {
-  ['setup', 'dealer', 'scoring', 'final'].forEach(v => {
+  VIEWS.forEach(v => {
     document.getElementById('view-' + v).hidden = v !== name;
   });
 }
@@ -222,20 +229,12 @@ function renderFinal() {
 function render() {
   applyStaticText();
   checkWin();
-  document.getElementById('app-footer').hidden = state.phase === 'setup' || state.phase === 'dealer';
-  if (state.phase === 'final') {
-    showView('final');
-    renderFinal();
-  } else if (state.phase === 'dealer') {
-    showView('dealer');
-    renderDealerPick();
-  } else if (state.phase === 'scoring') {
-    showView('scoring');
-    renderScoring();
-  } else {
-    showView('setup');
-    renderSetup();
-  }
+  document.getElementById('app-footer').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
+  showView(state.phase);
+  if (state.phase === 'setup') renderSetup();
+  else if (state.phase === 'dealer') renderDealerPick();
+  else if (state.phase === 'scoring') renderScoring();
+  else if (state.phase === 'final') renderFinal();
 }
 
 function parsePoints(value) {
@@ -245,6 +244,14 @@ function parsePoints(value) {
   return n;
 }
 
+function goHome() {
+  if (state.phase === 'home') return;
+  if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+  state.phase = 'home';
+  save();
+  render();
+}
+
 function bind() {
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -252,6 +259,28 @@ function bind() {
       save();
       render();
     });
+  });
+
+  document.getElementById('btn-back').addEventListener('click', goHome);
+
+  document.getElementById('game-list').addEventListener('click', ev => {
+    const card = ev.target.closest('[data-game]');
+    if (!card) return;
+    if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+    state.game = card.dataset.game;
+    state.phase = 'versions';
+    save();
+    render();
+  });
+
+  document.querySelector('#view-versions .game-list').addEventListener('click', ev => {
+    const card = ev.target.closest('[data-version]');
+    if (!card) return;
+    if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+    state.version = card.dataset.version;
+    state.phase = 'setup';
+    save();
+    render();
   });
 
   const teamA = document.getElementById('input-teamA');
