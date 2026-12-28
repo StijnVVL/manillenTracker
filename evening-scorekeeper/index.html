@@ -8,8 +8,7 @@
 </head>
 <body>
   <header class="container app-header">
-    <button class="back-btn" id="btn-back" data-i18n-aria="back" hidden>←</button>
-    <h1 class="app-title" data-i18n="appTitle"></h1>
+    <button class="back-btn" id="btn-back" hidden aria-label="back">←</button>
     <div class="lang-toggle" hidden>
       <button class="lang-btn" data-lang="nl">NL</button>
       <button class="lang-btn" data-lang="en">EN</button>
@@ -30,9 +29,10 @@
     </section>
 
     <section id="view-versions" class="view" hidden>
+      <p class="breadcrumb" id="breadcrumb"></p>
       <h2 class="home-title" data-i18n="chooseVersion"></h2>
       <div class="game-list">
-        <button class="game-card" data-version="4"><span data-i18n="v4"></span><span class="game-chevron">›</span></button>
+        <button class="game-card" data-version="4"><span data-i18n="v4"></span><span class="chip chip-default" data-i18n="defaultChip"></span><span class="game-chevron">›</span></button>
         <button class="game-card" data-version="3"><span data-i18n="v3"></span><span class="game-chevron">›</span></button>
         <button class="game-card" data-version="2"><span data-i18n="v2"></span><span class="game-chevron">›</span></button>
       </div>

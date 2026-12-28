@@ -140,6 +140,15 @@ function renderSetup() {
   });
 }
 
+function renderVersions() {
+  document.getElementById('breadcrumb').textContent =
+    t('homeTitle') + ' › ' + t(state.game === 'manillen' ? 'manillen' : 'manillen');
+  const selected = state.version || '4';
+  document.querySelectorAll('#view-versions [data-version]').forEach(card => {
+    card.classList.toggle('selected', card.dataset.version === selected);
+  });
+}
+
 function renderDealerPick() {
   document.getElementById('dealer-pick').innerHTML = state.players.map((_, i) =>
     `<button class="btn btn-secondary btn-block" data-dealer="${i}">${playerName(i)}</button>`
@@ -231,7 +240,8 @@ function render() {
   checkWin();
   document.getElementById('app-footer').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
   showView(state.phase);
-  if (state.phase === 'setup') renderSetup();
+  if (state.phase === 'versions') renderVersions();
+  else if (state.phase === 'setup') renderSetup();
   else if (state.phase === 'dealer') renderDealerPick();
   else if (state.phase === 'scoring') renderScoring();
   else if (state.phase === 'final') renderFinal();

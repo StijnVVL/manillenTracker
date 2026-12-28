@@ -218,13 +218,18 @@ body {
 }
 
 .back-btn {
-  min-width: var(--h-m);
-  min-height: var(--h-m);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--h-m);
+  height: var(--h-m);
+  padding: 0;
   border: none;
   border-radius: var(--radius-pill);
   background: var(--bg-subtle);
   color: var(--text);
   font-size: 1.25rem;
+  line-height: 1;
   cursor: pointer;
 }
 
@@ -250,7 +255,7 @@ body {
 .game-card {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: var(--space-2);
   width: 100%;
   min-height: var(--h-l);
   padding: 0 var(--pad-l);
@@ -262,16 +267,39 @@ body {
   font: var(--h6);
   font-family: var(--font);
   cursor: pointer;
-  transition: border-color var(--duration), transform var(--duration);
+  transition: border-color var(--duration), box-shadow var(--duration);
+}
+
+.game-card > span:first-child {
+  flex: 1;
+  text-align: left;
 }
 
 .game-card:hover {
   border-color: var(--accent);
 }
 
+.game-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-s);
+}
+
 .game-chevron {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
   color: var(--text-tertiary);
   font-size: 1.5rem;
+}
+
+.breadcrumb {
+  font: var(--text-s);
+  color: var(--text-tertiary);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.chip-default {
+  color: var(--accent);
 }
 
 .credit {
