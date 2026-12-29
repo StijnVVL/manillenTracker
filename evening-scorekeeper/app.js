@@ -14,7 +14,8 @@ const defaultState = (lang = 'nl') => ({
   players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
   firstDealer: 0,
   rounds: [],
-  heartsRounds: []
+  heartsRounds: [],
+  met3Rounds: []
 });
 
 let state = load();
@@ -42,6 +43,14 @@ function load() {
       points: [0, 1, 2, 3].map(i => (Array.isArray(r.points) && Number.isInteger(r.points[i]) && r.points[i] >= 0 ? r.points[i] : 0)),
       dealer: Number.isInteger(r.dealer) ? r.dealer % 4 : 0
     }));
+    if (!Array.isArray(s.met3Rounds)) s.met3Rounds = [];
+    s.met3Rounds = s.met3Rounds.map(r => ({
+      outcome: ['dealer', 'opponents', 'flat'].includes(r.outcome) ? r.outcome : 'dealer',
+      points: Number.isInteger(r.points) && r.points >= 0 ? r.points : 0,
+      mult: MULT_STEPS.includes(r.mult) ? r.mult : 1,
+      trumpMaker: Number.isInteger(r.trumpMaker) ? r.trumpMaker % 3 : 0,
+      dealer: Number.isInteger(r.dealer) ? r.dealer % 3 : 0
+    }));
     if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
     if (!VIEWS.includes(s.phase)) s.phase = 'home';
     return s;
@@ -58,6 +67,22 @@ function isHearts() {
   return state.game === 'hartenjagen';
 }
 
+function isMet3() {
+  return state.game === 'manillen' && state.version === '3';
+}
+
+function met3Totals() {
+  const t = state.players.map(() => 0);
+  state.met3Rounds.forEach(r => {
+    if (r.outcome === 'dealer') {
+      t[r.dealer] += r.points * r.mult;
+    } else if (r.outcome === 'opponents') {
+      state.players.forEach((_, i) => { if (i !== r.dealer) t[i] += r.points * r.mult; });
+    }
+  });
+  return t;
+}
+
 function totals() {
   return state.rounds.reduce(
     (t, r) => ({ a: t.a + r.a * r.mult, b: t.b + r.b * r.mult }),
@@ -72,7 +97,9 @@ function heartsTotals() {
 }
 
 function roundCount() {
-  return isHearts() ? state.heartsRounds.length : state.rounds.length;
+  if (isHearts()) return state.heartsRounds.length;
+  if (isMet3()) return state.met3Rounds.length;
+  return state.rounds.length;
 }
 
 function dealerIndex() {
@@ -140,6 +167,8 @@ function heartsWinnerIndex() {
 function checkWin() {
   if (isHearts()) {
     if (heartsOver()) state.phase = 'final';
+  } else if (isMet3()) {
+    if (met3Totals().some(p => p > WIN_THRESHOLD)) state.phase = 'final';
   } else if (winner()) {
     state.phase = 'final';
   }
@@ -173,11 +202,22 @@ function showView(name) {
 
 const PLAYER_INPUT_IDS = ['input-a1', 'input-b1', 'input-a2', 'input-b2'];
 const HEARTS_INPUT_IDS = ['input-h1', 'input-h2', 'input-h3', 'input-h4'];
+const MET3_INPUT_IDS = ['input-m1', 'input-m2', 'input-m3'];
 
 function renderSetup() {
   const hearts = isHearts();
-  document.getElementById('setup-manillen').hidden = hearts;
+  const met3 = isMet3();
+  document.getElementById('setup-manillen').hidden = hearts || met3;
   document.getElementById('setup-hearts').hidden = !hearts;
+  document.getElementById('setup-met3').hidden = !met3;
+  if (met3) {
+    MET3_INPUT_IDS.forEach((id, i) => {
+      const input = document.getElementById(id);
+      document.getElementById('label-' + id.slice(6)).textContent = t('player', { n: i + 1 });
+      if (document.activeElement !== input) input.value = state.players[i] || '';
+    });
+    return;
+  }
   if (hearts) {
     HEARTS_INPUT_IDS.forEach((id, i) => {
       const input = document.getElementById(id);
@@ -216,10 +256,94 @@ function renderVersions() {
 }
 
 function renderScoring() {
-  document.getElementById('scoring-manillen').hidden = isHearts();
-  document.getElementById('scoring-hearts').hidden = !isHearts();
-  if (isHearts()) renderScoringHearts();
+  const hearts = isHearts();
+  const met3 = isMet3();
+  document.getElementById('scoring-manillen').hidden = hearts || met3;
+  document.getElementById('scoring-hearts').hidden = !hearts;
+  document.getElementById('scoring-met3').hidden = !met3;
+  if (hearts) renderScoringHearts();
+  else if (met3) renderScoringMet3();
   else renderScoringManillen();
+}
+
+let draftM3Points = '';
+let draftM3Outcome = 'dealer';
+let draftM3Trump = 0;
+let draftM3Mult = 1;
+let editingM3 = null;
+
+function renderScoringMet3() {
+  const totals3 = met3Totals();
+  document.getElementById('score-grid-m3').innerHTML = state.players.map((_, i) =>
+    `<div class="score-cell"><div class="score score-h${i % 2}">${totals3[i]}</div><div class="team-name">${playerName(i)}</div></div>`
+  ).join('');
+  document.getElementById('chip-round-m3').textContent = t('round') + ' ' + (state.met3Rounds.length + 1);
+
+  const dealer = dealerIndex();
+  document.getElementById('dealer-line-m3').innerHTML = state.players.map((_, i) =>
+    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+  ).join('');
+
+  if (editingM3 === null) draftM3Trump = dealer;
+  state.players.forEach((_, i) => {
+    document.getElementById('btn-trump-' + i).textContent = playerName(i);
+    document.getElementById('btn-trump-' + i).classList.toggle('selected', draftM3Trump === i);
+  });
+
+  const input = document.getElementById('input-points-m3');
+  if (document.activeElement !== input) input.value = draftM3Points;
+  document.getElementById('btn-out-dealer').classList.toggle('selected', draftM3Outcome === 'dealer');
+  document.getElementById('btn-out-opp').classList.toggle('selected', draftM3Outcome === 'opponents');
+  document.getElementById('btn-out-flat').classList.toggle('selected', draftM3Outcome === 'flat');
+
+  const steps = multSteps3();
+  if (!steps.includes(draftM3Mult)) draftM3Mult = steps[0];
+  document.getElementById('btn-mult-m3').textContent = draftM3Mult === 1
+    ? t('noDouble')
+    : t('mult') + ' ×' + draftM3Mult;
+  document.getElementById('btn-add-m3').textContent = editingM3 === null
+    ? t('addRound')
+    : t('saveRound', { n: editingM3 + 1 });
+
+  const hint = document.getElementById('hint-m3');
+  const forcedDouble = editingM3 === null && state.met3Rounds.length > 0 && state.met3Rounds[state.met3Rounds.length - 1].outcome === 'flat';
+  hint.hidden = !forcedDouble;
+  if (forcedDouble) hint.textContent = t('flatNext');
+
+  document.getElementById('no-rounds-m3').hidden = state.met3Rounds.length > 0;
+  document.getElementById('history-list-m3').innerHTML = state.met3Rounds.map((r, i) => {
+    const scoreText = r.outcome === 'flat'
+      ? t('flat')
+      : `${r.points}${r.mult > 1 ? ' ×' + r.mult : ''}`;
+    const winnerChip = r.outcome === 'flat'
+      ? ''
+      : `<span class="chip ${r.outcome === 'dealer' ? 'chip-a' : 'chip-b'}">${r.outcome === 'dealer' ? playerName(r.dealer) : t('outcomeOpp')}</span>`;
+    return `
+    <li class="history-item">
+      <details class="round-details">
+        <summary class="round-summary">
+          <span class="history-round">${t('round')} ${i + 1}</span>
+          <span class="history-dealer">● ${playerName(r.dealer)}</span>
+          <span class="history-dealer">♛ ${playerName(r.trumpMaker)}</span>
+          <span class="history-score">${scoreText}</span>
+          ${winnerChip}
+        </summary>
+        <div class="round-actions">
+          <button class="mini-btn" data-edit-m3="${i}">${t('edit')}</button>
+          <button class="mini-btn danger" data-delete-m3="${i}">${t('delete')}</button>
+          ${i === state.met3Rounds.length - 1 ? `<button class="mini-btn danger" data-undo-m3>${t('undoLast')}</button>` : ''}
+        </div>
+      </details>
+    </li>
+  `;
+  }).join('');
+}
+
+function multSteps3() {
+  const prevFlat = editingM3 !== null
+    ? editingM3 > 0 && state.met3Rounds[editingM3 - 1].outcome === 'flat'
+    : state.met3Rounds.length > 0 && state.met3Rounds[state.met3Rounds.length - 1].outcome === 'flat';
+  return prevFlat ? [2, 4] : MULT_STEPS;
 }
 
 function renderScoringManillen() {
@@ -326,6 +450,23 @@ function renderScoringHearts() {
 }
 
 function renderFinal() {
+  if (isMet3()) {
+    const totals3 = met3Totals();
+    const winIdx = totals3.indexOf(Math.max(...totals3));
+    document.getElementById('winner-title').textContent = t('wins', { team: playerName(winIdx) });
+    document.getElementById('final-line').textContent = t('met3Final', {
+      player: playerName(winIdx), pts: totals3[winIdx], n: state.met3Rounds.length
+    });
+    document.getElementById('final-list').innerHTML = state.met3Rounds.map((r, i) => `
+      <li class="history-item">
+        <span class="history-round">${t('round')} ${i + 1}</span>
+        <span class="history-dealer">● ${playerName(r.dealer)}</span>
+        <span class="history-dealer">♛ ${playerName(r.trumpMaker)}</span>
+        <span class="history-score">${r.outcome === 'flat' ? t('flat') : r.points + (r.mult > 1 ? ' ×' + r.mult : '')}</span>
+      </li>
+    `).join('');
+    return;
+  }
   if (isHearts()) {
     const min = heartsWinnerIndex();
     const totalsH = heartsTotals();
@@ -400,7 +541,7 @@ function closeConfirm(accepted) {
 }
 
 function sessionHasScores() {
-  return state.rounds.length > 0 || state.heartsRounds.length > 0;
+  return state.rounds.length > 0 || state.heartsRounds.length > 0 || state.met3Rounds.length > 0;
 }
 
 function goHome() {
@@ -411,10 +552,14 @@ function goHome() {
       state = defaultState(state.lang);
       editingIndex = null;
       editingHearts = null;
+      editingM3 = null;
       draftPoints = '';
       draftWinner = 'a';
       draftMult = MULT_STEPS[0];
       draftHearts = ['', '', '', ''];
+      draftM3Points = '';
+      draftM3Outcome = 'dealer';
+      draftM3Mult = MULT_STEPS[0];
       render();
     });
     return;
@@ -462,6 +607,10 @@ function bind() {
     if (!card) return;
     const start = () => {
       state.version = card.dataset.version;
+      if (state.version === '3') {
+        while (state.players.length > 3) state.players.pop();
+        while (state.players.length < 3) state.players.push(I18N[state.lang].player.replace('{n}', state.players.length + 1));
+      }
       state.phase = 'setup';
       save();
       render();
@@ -492,9 +641,17 @@ function bind() {
     });
   });
 
+  MET3_INPUT_IDS.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', ev => {
+      state.players[i] = ev.target.value;
+      save();
+    });
+  });
+
   const startGame = () => { state.phase = 'dealer'; save(); render(); };
   document.getElementById('btn-start').addEventListener('click', startGame);
   document.getElementById('btn-start-h').addEventListener('click', startGame);
+  document.getElementById('btn-start-m3').addEventListener('click', startGame);
 
   document.getElementById('dealer-pick').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-dealer]');
@@ -653,6 +810,86 @@ function bind() {
     }
   });
 
+  const pointsM3 = document.getElementById('input-points-m3');
+  pointsM3.addEventListener('input', () => { draftM3Points = pointsM3.value; });
+
+  [0, 1, 2].forEach(i => {
+    document.getElementById('btn-trump-' + i).addEventListener('click', () => { draftM3Trump = i; render(); });
+  });
+  document.getElementById('btn-out-dealer').addEventListener('click', () => { draftM3Outcome = 'dealer'; render(); });
+  document.getElementById('btn-out-opp').addEventListener('click', () => { draftM3Outcome = 'opponents'; render(); });
+  document.getElementById('btn-out-flat').addEventListener('click', () => { draftM3Outcome = 'flat'; render(); });
+
+  document.getElementById('btn-mult-m3').addEventListener('click', () => {
+    const steps = multSteps3();
+    const next = steps.indexOf(draftM3Mult) + 1;
+    draftM3Mult = steps[next % steps.length];
+    render();
+  });
+
+  document.getElementById('btn-add-m3').addEventListener('click', () => {
+    const pts = parsePoints(draftM3Points);
+    if (pts === null) {
+      const hint = document.getElementById('hint-m3');
+      hint.hidden = false;
+      hint.textContent = t('invalidPoints');
+      return;
+    }
+    const round = {
+      outcome: draftM3Outcome,
+      points: pts,
+      mult: draftM3Mult,
+      trumpMaker: draftM3Trump,
+      dealer: (state.firstDealer + (editingM3 === null ? state.met3Rounds.length : editingM3)) % state.players.length
+    };
+    if (editingM3 === null) {
+      state.met3Rounds.push(round);
+    } else {
+      state.met3Rounds[editingM3] = round;
+      editingM3 = null;
+    }
+    draftM3Points = '';
+    draftM3Outcome = 'dealer';
+    draftM3Mult = MULT_STEPS[0];
+    save();
+    render();
+  });
+
+  document.getElementById('history-list-m3').addEventListener('click', ev => {
+    const editBtn = ev.target.closest('[data-edit-m3]');
+    const deleteBtn = ev.target.closest('[data-delete-m3]');
+    const undoBtn = ev.target.closest('[data-undo-m3]');
+    if (undoBtn) {
+      if (state.met3Rounds.length === 0) return;
+      state.met3Rounds.pop();
+      if (editingM3 === state.met3Rounds.length) editingM3 = null;
+      save();
+      render();
+    } else if (editBtn) {
+      editingM3 = Number(editBtn.dataset.editM3);
+      const r = state.met3Rounds[editingM3];
+      draftM3Outcome = r.outcome;
+      draftM3Points = String(r.points);
+      draftM3Mult = r.mult;
+      draftM3Trump = r.trumpMaker;
+      render();
+      document.getElementById('input-points-m3').focus();
+    } else if (deleteBtn) {
+      const i = Number(deleteBtn.dataset.deleteM3);
+      state.met3Rounds.splice(i, 1);
+      if (editingM3 === i) {
+        editingM3 = null;
+        draftM3Points = '';
+        draftM3Outcome = 'dealer';
+        draftM3Mult = MULT_STEPS[0];
+      } else if (editingM3 !== null && editingM3 > i) {
+        editingM3--;
+      }
+      save();
+      render();
+    }
+  });
+
   document.getElementById('btn-clear').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
@@ -662,8 +899,13 @@ function bind() {
     state.phase = 'setup';
     state.rounds = [];
     state.heartsRounds = [];
+    state.met3Rounds = [];
     editingIndex = null;
     editingHearts = null;
+    editingM3 = null;
+    draftM3Points = '';
+    draftM3Outcome = 'dealer';
+    draftM3Mult = MULT_STEPS[0];
     draftPoints = '';
     draftWinner = 'a';
     draftMult = MULT_STEPS[0];

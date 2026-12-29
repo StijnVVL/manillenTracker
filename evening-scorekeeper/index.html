@@ -67,6 +67,15 @@
         <input class="input" id="input-h4" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
         <button class="btn btn-primary btn-block" id="btn-start-h" data-i18n="start"></button>
       </div>
+      <div class="card" id="setup-met3" hidden>
+        <label class="label" for="input-m1" id="label-m1"></label>
+        <input class="input" id="input-m1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-m2" id="label-m2"></label>
+        <input class="input" id="input-m2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-m3" id="label-m3"></label>
+        <input class="input" id="input-m3" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-block" id="btn-start-m3" data-i18n="start"></button>
+      </div>
       <div class="card" id="setup-manillen">
         <div class="setup-grid">
           <div class="setup-col">
@@ -160,6 +169,39 @@
           <h2 class="history-title" data-i18n="history"></h2>
           <p class="hint muted" id="no-rounds-h" data-i18n="noRounds" hidden></p>
           <ul class="history-list" id="history-list-h"></ul>
+        </div>
+      </div>
+
+      <div id="scoring-met3" hidden>
+        <div class="card score-card">
+          <div class="score-grid" id="score-grid-m3"></div>
+          <div class="dealer-line" id="dealer-line-m3"></div>
+          <div class="chip-row">
+            <span class="chip" id="chip-round-m3"></span>
+          </div>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <label class="label" data-i18n="trumpMakerLabel"></label>
+          <div class="winner-row" id="trump-row">
+            <button class="btn btn-secondary winner-btn" id="btn-trump-0"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-trump-1"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-trump-2"></button>
+          </div>
+          <label class="label" for="input-points-m3" data-i18n="pointsRound"></label>
+          <input class="input input-compact" id="input-points-m3" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+          <div class="winner-row">
+            <button class="btn btn-secondary winner-btn" id="btn-out-dealer" data-i18n="outcomeDealer"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-out-opp" data-i18n="outcomeOpp"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-out-flat" data-i18n="flat"></button>
+          </div>
+          <p class="hint" id="hint-m3" hidden></p>
+          <button class="btn btn-secondary btn-block" id="btn-mult-m3" style="margin-bottom: var(--space-2); margin-top: var(--space-2);"></button>
+          <button class="btn btn-primary btn-block" id="btn-add-m3"></button>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <h2 class="history-title" data-i18n="history"></h2>
+          <p class="hint muted" id="no-rounds-m3" data-i18n="noRounds" hidden></p>
+          <ul class="history-list" id="history-list-m3"></ul>
         </div>
       </div>
     </section>
