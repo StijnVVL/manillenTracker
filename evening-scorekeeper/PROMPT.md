@@ -45,7 +45,7 @@ A small footer link ("Sessie wissen en opnieuw beginnen" / "Clear session and st
 - **Flat/Plat rule:** a 0–0 round is valid and labeled "Plat"/"Flat". The next round is then automatically at least ×2 — the multiplier button only offers ×2/×4 while the previous round was flat (never ×1). A hint on the score page states this.
 - Dealer: `firstDealer` is chosen in the dealer-pick step; current dealer = `(firstDealer + rounds.length) % 4`, round i's dealer = `(firstDealer + i) % 4`. Shown as a bullet line on the score page (dealer's bullet filled/accent) and per round in the history. Rotates clockwise each round until the game is won.
 - Win check after every add/edit/delete: `total > 120` → that team wins. `total === 120` → not won.
-- No per-round validation: 120 is only the winning threshold, rounds may total anything. The only validation is that points are integers ≥ 0.
+- No per-round validation: 120 is only the winning threshold, rounds may total anything. Empty score fields convert to 0; the only validation is that entered points are integers ≥ 0.
 
 ## Design tokens ("evening" dark theme)
 

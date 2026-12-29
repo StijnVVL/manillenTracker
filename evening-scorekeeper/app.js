@@ -378,7 +378,7 @@ function render() {
 }
 
 function parsePoints(value) {
-  if (value === '') return null;
+  if (value === '') return 0;
   const n = Number(value);
   if (!Number.isInteger(n) || n < 0) return null;
   return n;
