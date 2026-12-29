@@ -560,6 +560,13 @@ function bind() {
       hint.textContent = t('invalidPoints');
       return;
     }
+    const sum = points.reduce((a, b) => a + b, 0);
+    if (sum !== 26) {
+      const hint = document.getElementById('hint-h');
+      hint.hidden = false;
+      hint.textContent = t('heartsSum', { sum });
+      return;
+    }
     const shooters = points.map((p, i) => p > 0 ? i : -1).filter(i => i >= 0);
     if (shooters.length === 1 && points[shooters[0]] === 26 && points.every((p, i) => i === shooters[0] || p === 0)) {
       points.fill(26);
