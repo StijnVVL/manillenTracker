@@ -40,7 +40,7 @@ const I18N = {
     invalidPoints: 'Vul geldige punten in (0 of hoger).',
     wins: '{team} wint!',
     finalLine: '{a} – {b} na {n} rondes',
-    newEvening: 'Nieuwe avond',
+    newEvening: 'Nieuw spel',
     noRounds: 'Nog geen rondes gespeeld.',
     clearSession: 'Sessie wissen en opnieuw beginnen'
   },
@@ -85,7 +85,7 @@ const I18N = {
     invalidPoints: 'Enter valid points (0 or more).',
     wins: '{team} wins!',
     finalLine: '{a} – {b} after {n} rounds',
-    newEvening: 'New evening',
+    newEvening: 'New game',
     noRounds: 'No rounds played yet.',
     clearSession: 'Clear session and start over'
   }
