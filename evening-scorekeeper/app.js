@@ -142,7 +142,7 @@ function renderSetup() {
   PLAYER_INPUT_IDS.forEach((id, i) => {
     const input = document.getElementById(id);
     const label = document.getElementById('label-' + id.slice(6));
-    label.textContent = t('player', { n: (i % 2) + 1 });
+    label.textContent = t('player', { n: Math.floor(i / 2) + 1 });
     if (document.activeElement !== input) input.value = state.players[i];
   });
   document.getElementById('teams-hint').textContent = t('teamsHint', {
