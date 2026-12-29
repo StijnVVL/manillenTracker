@@ -222,11 +222,11 @@ main.container {
   padding-bottom: var(--space-2);
 }
 
-.app-title {
-  font: var(--h5);
-  color: var(--accent);
-  margin: 0;
+.app-logo {
+  height: 2rem;
+  width: auto;
   justify-self: start;
+  display: block;
 }
 
 .back-btn {
