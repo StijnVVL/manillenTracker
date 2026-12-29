@@ -1,5 +1,6 @@
 const STORAGE_KEY = 'manillen-evening-v1';
 const WIN_THRESHOLD = 120;
+const HEARTS_LOSE = 100;
 const MULT_STEPS = [1, 2, 4];
 const VIEWS = ['home', 'versions', 'soon', 'setup', 'dealer', 'scoring', 'final'];
 
@@ -12,7 +13,8 @@ const defaultState = (lang = 'nl') => ({
   teamB: 'Zulder',
   players: [1, 2, 3, 4].map(n => I18N[lang].player.replace('{n}', n)),
   firstDealer: 0,
-  rounds: []
+  rounds: [],
+  heartsRounds: []
 });
 
 let state = load();
@@ -20,6 +22,8 @@ let draftPoints = '';
 let draftWinner = 'a';
 let draftMult = MULT_STEPS[0];
 let editingIndex = null;
+let draftHearts = ['', '', '', ''];
+let editingHearts = null;
 
 function load() {
   try {
@@ -33,6 +37,11 @@ function load() {
       const allowed = flatPrev ? [2, 4] : MULT_STEPS;
       return { a: r.a || 0, b: r.b || 0, mult: allowed.includes(r.mult) ? r.mult : allowed[0] };
     });
+    if (!Array.isArray(s.heartsRounds)) s.heartsRounds = [];
+    s.heartsRounds = s.heartsRounds.map(r => ({
+      points: [0, 1, 2, 3].map(i => (Array.isArray(r.points) && Number.isInteger(r.points[i]) && r.points[i] >= 0 ? r.points[i] : 0)),
+      dealer: Number.isInteger(r.dealer) ? r.dealer % 4 : 0
+    }));
     if (!Number.isInteger(s.firstDealer) || s.firstDealer < 0 || s.firstDealer > 3) s.firstDealer = 0;
     if (!VIEWS.includes(s.phase)) s.phase = 'home';
     return s;
@@ -45,6 +54,10 @@ function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function isHearts() {
+  return state.game === 'hartenjagen';
+}
+
 function totals() {
   return state.rounds.reduce(
     (t, r) => ({ a: t.a + r.a * r.mult, b: t.b + r.b * r.mult }),
@@ -52,8 +65,18 @@ function totals() {
   );
 }
 
+function heartsTotals() {
+  const t = [0, 0, 0, 0];
+  state.heartsRounds.forEach(r => r.points.forEach((p, i) => { t[i] += p; }));
+  return t;
+}
+
+function roundCount() {
+  return isHearts() ? state.heartsRounds.length : state.rounds.length;
+}
+
 function dealerIndex() {
-  return (state.firstDealer + state.rounds.length) % state.players.length;
+  return (state.firstDealer + roundCount()) % state.players.length;
 }
 
 function roundDealer(i) {
@@ -82,7 +105,8 @@ function t(key, vars) {
 }
 
 function gameKey(game) {
-  return game === 'suites-trixes' ? 'suites' : game;
+  if (game === 'suites-trixes') return 'suites';
+  return game;
 }
 
 function teamName(side) {
@@ -102,8 +126,23 @@ function winner() {
   return null;
 }
 
+function heartsOver() {
+  return heartsTotals().some(p => p >= HEARTS_LOSE);
+}
+
+function heartsWinnerIndex() {
+  const t = heartsTotals();
+  let min = 0;
+  t.forEach((p, i) => { if (p < t[min]) min = i; });
+  return min;
+}
+
 function checkWin() {
-  if (winner()) state.phase = 'final';
+  if (isHearts()) {
+    if (heartsOver()) state.phase = 'final';
+  } else if (winner()) {
+    state.phase = 'final';
+  }
 }
 
 function applyStaticText() {
@@ -133,8 +172,20 @@ function showView(name) {
 }
 
 const PLAYER_INPUT_IDS = ['input-a1', 'input-b1', 'input-a2', 'input-b2'];
+const HEARTS_INPUT_IDS = ['input-h1', 'input-h2', 'input-h3', 'input-h4'];
 
 function renderSetup() {
+  const hearts = isHearts();
+  document.getElementById('setup-manillen').hidden = hearts;
+  document.getElementById('setup-hearts').hidden = !hearts;
+  if (hearts) {
+    HEARTS_INPUT_IDS.forEach((id, i) => {
+      const input = document.getElementById(id);
+      document.getElementById('label-' + id.slice(6)).textContent = t('player', { n: i + 1 });
+      if (document.activeElement !== input) input.value = state.players[i];
+    });
+    return;
+  }
   const teamA = document.getElementById('input-teamA');
   const teamB = document.getElementById('input-teamB');
   if (document.activeElement !== teamA) teamA.value = state.teamA;
@@ -151,6 +202,12 @@ function renderSetup() {
   });
 }
 
+function renderDealerPick() {
+  document.getElementById('dealer-pick').innerHTML = state.players.map((_, i) =>
+    `<button class="btn btn-secondary btn-block" data-dealer="${i}">${playerName(i)}</button>`
+  ).join('');
+}
+
 function renderVersions() {
   const selected = state.version || '4';
   document.querySelectorAll('#view-versions [data-version]').forEach(card => {
@@ -158,13 +215,14 @@ function renderVersions() {
   });
 }
 
-function renderDealerPick() {
-  document.getElementById('dealer-pick').innerHTML = state.players.map((_, i) =>
-    `<button class="btn btn-secondary btn-block" data-dealer="${i}">${playerName(i)}</button>`
-  ).join('');
+function renderScoring() {
+  document.getElementById('scoring-manillen').hidden = isHearts();
+  document.getElementById('scoring-hearts').hidden = !isHearts();
+  if (isHearts()) renderScoringHearts();
+  else renderScoringManillen();
 }
 
-function renderScoring() {
+function renderScoringManillen() {
   const { a, b } = totals();
   document.getElementById('score-a').textContent = a;
   document.getElementById('score-b').textContent = b;
@@ -224,7 +282,66 @@ function renderScoring() {
   }).join('');
 }
 
+const HEARTS_POINT_INPUT_IDS = ['input-hp1', 'input-hp2', 'input-hp3', 'input-hp4'];
+
+function renderScoringHearts() {
+  const totalsH = heartsTotals();
+  document.getElementById('score-grid-h').innerHTML = state.players.map((_, i) =>
+    `<div class="score-cell"><div class="score score-h${i % 2}">${totalsH[i]}</div><div class="team-name">${playerName(i)}</div></div>`
+  ).join('');
+  document.getElementById('chip-round-h').textContent = t('round') + ' ' + (state.heartsRounds.length + 1);
+
+  const dealer = dealerIndex();
+  document.getElementById('dealer-line-h').innerHTML = state.players.map((_, i) =>
+    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+  ).join('');
+
+  HEARTS_POINT_INPUT_IDS.forEach((id, i) => {
+    document.getElementById('label-' + id.slice(6)).textContent = playerName(i);
+    const input = document.getElementById(id);
+    if (document.activeElement !== input) input.value = draftHearts[i];
+  });
+
+  document.getElementById('btn-add-h').textContent = editingHearts === null
+    ? t('addRound')
+    : t('saveRound', { n: editingHearts + 1 });
+
+  document.getElementById('no-rounds-h').hidden = state.heartsRounds.length > 0;
+  document.getElementById('history-list-h').innerHTML = state.heartsRounds.map((r, i) => `
+    <li class="history-item">
+      <details class="round-details">
+        <summary class="round-summary">
+          <span class="history-round">${t('round')} ${i + 1}</span>
+          <span class="history-dealer">● ${playerName(r.dealer)}</span>
+          <span class="history-score">${r.points.join(' – ')}</span>
+        </summary>
+        <div class="round-actions">
+          <button class="mini-btn" data-edit-h="${i}">${t('edit')}</button>
+          <button class="mini-btn danger" data-delete-h="${i}">${t('delete')}</button>
+          ${i === state.heartsRounds.length - 1 ? `<button class="mini-btn danger" data-undo-h>${t('undoLast')}</button>` : ''}
+        </div>
+      </details>
+    </li>
+  `).join('');
+}
+
 function renderFinal() {
+  if (isHearts()) {
+    const min = heartsWinnerIndex();
+    const totalsH = heartsTotals();
+    document.getElementById('winner-title').textContent = t('wins', { team: playerName(min) });
+    document.getElementById('final-line').textContent = t('heartsFinal', {
+      player: playerName(min), min: totalsH[min], n: state.heartsRounds.length
+    });
+    document.getElementById('final-list').innerHTML = state.heartsRounds.map((r, i) => `
+      <li class="history-item">
+        <span class="history-round">${t('round')} ${i + 1}</span>
+        <span class="history-dealer">● ${playerName(r.dealer)}</span>
+        <span class="history-score">${r.points.join(' – ')}</span>
+      </li>
+    `).join('');
+    return;
+  }
   const { a, b } = totals();
   const w = winner();
   document.getElementById('winner-title').textContent = t('wins', { team: teamName(w) });
@@ -248,7 +365,7 @@ function renderFinal() {
 function render() {
   applyStaticText();
   checkWin();
-  document.getElementById('btn-clear').hidden = ['home', 'versions', 'setup', 'dealer'].includes(state.phase);
+  document.getElementById('btn-clear').hidden = ['home', 'versions', 'soon', 'setup', 'dealer'].includes(state.phase);
   showView(state.phase);
   if (state.phase === 'soon') {
     document.getElementById('soon-text').textContent = t('soonText', { game: t(gameKey(state.game)) });
@@ -282,16 +399,22 @@ function closeConfirm(accepted) {
   if (accepted && cb) cb();
 }
 
+function sessionHasScores() {
+  return state.rounds.length > 0 || state.heartsRounds.length > 0;
+}
+
 function goHome() {
   if (state.phase === 'home') return;
-  if (state.rounds.length > 0) {
+  if (sessionHasScores()) {
     showConfirm(t('confirmLeave'), () => {
       localStorage.removeItem(STORAGE_KEY);
       state = defaultState(state.lang);
       editingIndex = null;
+      editingHearts = null;
       draftPoints = '';
       draftWinner = 'a';
       draftMult = MULT_STEPS[0];
+      draftHearts = ['', '', '', ''];
       render();
     });
     return;
@@ -321,37 +444,33 @@ function bind() {
   document.getElementById('game-list').addEventListener('click', ev => {
     const card = ev.target.closest('[data-game]');
     if (!card) return;
-    if (state.rounds.length > 0) {
-      showConfirm(t('confirmLeave'), () => {
-        state.game = card.dataset.game;
-        state.phase = state.game === 'manillen' ? 'versions' : 'soon';
-        save();
-        render();
-      });
+    const start = () => {
+      state.game = card.dataset.game;
+      state.phase = state.game === 'manillen' ? 'versions' : (state.game === 'hartenjagen' ? 'setup' : 'soon');
+      save();
+      render();
+    };
+    if (sessionHasScores()) {
+      showConfirm(t('confirmLeave'), start);
       return;
     }
-    state.game = card.dataset.game;
-    state.phase = state.game === 'manillen' ? 'versions' : 'soon';
-    save();
-    render();
+    start();
   });
 
   document.querySelector('#view-versions .game-list').addEventListener('click', ev => {
     const card = ev.target.closest('[data-version]');
     if (!card) return;
-    if (state.rounds.length > 0) {
-      showConfirm(t('confirmLeave'), () => {
-        state.version = card.dataset.version;
-        state.phase = 'setup';
-        save();
-        render();
-      });
+    const start = () => {
+      state.version = card.dataset.version;
+      state.phase = 'setup';
+      save();
+      render();
+    };
+    if (sessionHasScores()) {
+      showConfirm(t('confirmLeave'), start);
       return;
     }
-    state.version = card.dataset.version;
-    state.phase = 'setup';
-    save();
-    render();
+    start();
   });
 
   const teamA = document.getElementById('input-teamA');
@@ -366,11 +485,16 @@ function bind() {
     });
   });
 
-  document.getElementById('btn-start').addEventListener('click', () => {
-    state.phase = 'dealer';
-    save();
-    render();
+  HEARTS_INPUT_IDS.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', ev => {
+      state.players[i] = ev.target.value;
+      save();
+    });
   });
+
+  const startGame = () => { state.phase = 'dealer'; save(); render(); };
+  document.getElementById('btn-start').addEventListener('click', startGame);
+  document.getElementById('btn-start-h').addEventListener('click', startGame);
 
   document.getElementById('dealer-pick').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-dealer]');
@@ -424,6 +548,30 @@ function bind() {
     render();
   });
 
+  HEARTS_POINT_INPUT_IDS.forEach((id, i) => {
+    document.getElementById(id).addEventListener('input', ev => { draftHearts[i] = ev.target.value; });
+  });
+
+  document.getElementById('btn-add-h').addEventListener('click', () => {
+    const points = draftHearts.map(parsePoints);
+    if (points.some(p => p === null)) {
+      const hint = document.getElementById('hint-h');
+      hint.hidden = false;
+      hint.textContent = t('invalidPoints');
+      return;
+    }
+    const round = { points, dealer: (state.firstDealer + (editingHearts === null ? state.heartsRounds.length : editingHearts)) % 4 };
+    if (editingHearts === null) {
+      state.heartsRounds.push(round);
+    } else {
+      state.heartsRounds[editingHearts] = round;
+      editingHearts = null;
+    }
+    draftHearts = ['', '', '', ''];
+    save();
+    render();
+  });
+
   document.getElementById('history-list').addEventListener('click', ev => {
     const editBtn = ev.target.closest('[data-edit]');
     const deleteBtn = ev.target.closest('[data-delete]');
@@ -463,6 +611,36 @@ function bind() {
     }
   });
 
+  document.getElementById('history-list-h').addEventListener('click', ev => {
+    const editBtn = ev.target.closest('[data-edit-h]');
+    const deleteBtn = ev.target.closest('[data-delete-h]');
+    const undoBtn = ev.target.closest('[data-undo-h]');
+    if (undoBtn) {
+      if (state.heartsRounds.length === 0) return;
+      state.heartsRounds.pop();
+      if (editingHearts === state.heartsRounds.length) editingHearts = null;
+      save();
+      render();
+    } else if (editBtn) {
+      editingHearts = Number(editBtn.dataset.edit);
+      const r = state.heartsRounds[editingHearts];
+      draftHearts = r.points.map(String);
+      render();
+      document.getElementById('input-hp1').focus();
+    } else if (deleteBtn) {
+      const i = Number(deleteBtn.dataset.delete);
+      state.heartsRounds.splice(i, 1);
+      if (editingHearts === i) {
+        editingHearts = null;
+        draftHearts = ['', '', '', ''];
+      } else if (editingHearts !== null && editingHearts > i) {
+        editingHearts--;
+      }
+      save();
+      render();
+    }
+  });
+
   document.getElementById('btn-clear').addEventListener('click', () => {
     localStorage.removeItem(STORAGE_KEY);
     location.reload();
@@ -471,10 +649,13 @@ function bind() {
   document.getElementById('btn-new').addEventListener('click', () => {
     state.phase = 'setup';
     state.rounds = [];
+    state.heartsRounds = [];
     editingIndex = null;
+    editingHearts = null;
     draftPoints = '';
     draftWinner = 'a';
     draftMult = MULT_STEPS[0];
+    draftHearts = ['', '', '', ''];
     save();
     render();
   });

@@ -571,6 +571,31 @@ main.container {
   color: var(--on-accent);
 }
 
+.score-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.score-cell .score {
+  font: var(--score-sm);
+}
+
+.score-h0 {
+  color: var(--accent);
+}
+
+.score-h1 {
+  color: var(--accent-2);
+}
+
+.hearts-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
 .hint.muted {
   color: var(--text-tertiary);
 }

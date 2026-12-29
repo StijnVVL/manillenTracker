@@ -33,6 +33,10 @@
           <span data-i18n="suites"></span>
           <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
         </button>
+        <button class="game-card" data-game="hartenjagen">
+          <span data-i18n="hartenjagen"></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
       </div>
     </section>
 
@@ -52,7 +56,18 @@
 
     <section id="view-setup" class="view" hidden>
       <h2 class="home-title" data-i18n="setupTitle"></h2>
-      <div class="card">
+      <div class="card" id="setup-hearts" hidden>
+        <label class="label" for="input-h1" id="label-h1"></label>
+        <input class="input" id="input-h1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h2" id="label-h2"></label>
+        <input class="input" id="input-h2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h3" id="label-h3"></label>
+        <input class="input" id="input-h3" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h4" id="label-h4"></label>
+        <input class="input" id="input-h4" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-block" id="btn-start-h" data-i18n="start"></button>
+      </div>
+      <div class="card" id="setup-manillen">
         <div class="setup-grid">
           <div class="setup-col">
             <label class="label" for="input-teamA" data-i18n="teamA"></label>
@@ -85,6 +100,7 @@
     </section>
 
     <section id="view-scoring" class="view" hidden>
+      <div id="scoring-manillen">
       <div class="card score-card">
         <div class="score-duo">
           <div class="score-side">
@@ -119,6 +135,33 @@
         <h2 class="history-title" data-i18n="history"></h2>
         <p class="hint muted" id="no-rounds" data-i18n="noRounds" hidden></p>
         <ul class="history-list" id="history-list"></ul>
+      </div>
+      </div>
+
+      <div id="scoring-hearts" hidden>
+        <div class="card score-card">
+          <div class="score-grid" id="score-grid-h"></div>
+          <div class="dealer-line" id="dealer-line-h"></div>
+          <div class="chip-row">
+            <span class="chip" id="chip-round-h"></span>
+            <span class="chip" data-i18n="heartsTarget"></span>
+          </div>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <div class="hearts-inputs">
+            <div><label class="label" for="input-hp1" id="label-hp1"></label><input class="input input-compact" id="input-hp1" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp2" id="label-hp2"></label><input class="input input-compact" id="input-hp2" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp3" id="label-hp3"></label><input class="input input-compact" id="input-hp3" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp4" id="label-hp4"></label><input class="input input-compact" id="input-hp4" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+          </div>
+          <p class="hint" id="hint-h" hidden style="margin-top: var(--space-2);"></p>
+          <button class="btn btn-primary btn-block" id="btn-add-h" style="margin-top: var(--space-2);"></button>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <h2 class="history-title" data-i18n="history"></h2>
+          <p class="hint muted" id="no-rounds-h" data-i18n="noRounds" hidden></p>
+          <ul class="history-list" id="history-list-h"></ul>
+        </div>
       </div>
     </section>
 
