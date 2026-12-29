@@ -267,17 +267,33 @@ function parsePoints(value) {
   return n;
 }
 
+let confirmCallback = null;
+
+function showConfirm(message, onOk) {
+  document.getElementById('modal-text').textContent = message;
+  confirmCallback = onOk;
+  document.getElementById('modal').hidden = false;
+}
+
+function closeConfirm(accepted) {
+  document.getElementById('modal').hidden = true;
+  const cb = confirmCallback;
+  confirmCallback = null;
+  if (accepted && cb) cb();
+}
+
 function goHome() {
   if (state.phase === 'home') return;
   if (state.rounds.length > 0) {
-    if (!window.confirm(t('confirmLeave'))) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state = defaultState(state.lang);
-    editingIndex = null;
-    draftPoints = '';
-    draftWinner = 'a';
-    draftMult = MULT_STEPS[0];
-    render();
+    showConfirm(t('confirmLeave'), () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState(state.lang);
+      editingIndex = null;
+      draftPoints = '';
+      draftWinner = 'a';
+      draftMult = MULT_STEPS[0];
+      render();
+    });
     return;
   }
   state.phase = 'home';
@@ -296,10 +312,24 @@ function bind() {
 
   document.getElementById('btn-back').addEventListener('click', goHome);
 
+  document.getElementById('modal-ok').addEventListener('click', () => closeConfirm(true));
+  document.getElementById('modal-cancel').addEventListener('click', () => closeConfirm(false));
+  document.getElementById('modal').addEventListener('click', ev => {
+    if (ev.target === ev.currentTarget) closeConfirm(false);
+  });
+
   document.getElementById('game-list').addEventListener('click', ev => {
     const card = ev.target.closest('[data-game]');
     if (!card) return;
-    if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+    if (state.rounds.length > 0) {
+      showConfirm(t('confirmLeave'), () => {
+        state.game = card.dataset.game;
+        state.phase = state.game === 'manillen' ? 'versions' : 'soon';
+        save();
+        render();
+      });
+      return;
+    }
     state.game = card.dataset.game;
     state.phase = state.game === 'manillen' ? 'versions' : 'soon';
     save();
@@ -309,7 +339,15 @@ function bind() {
   document.querySelector('#view-versions .game-list').addEventListener('click', ev => {
     const card = ev.target.closest('[data-version]');
     if (!card) return;
-    if (state.rounds.length > 0 && !window.confirm(t('confirmLeave'))) return;
+    if (state.rounds.length > 0) {
+      showConfirm(t('confirmLeave'), () => {
+        state.version = card.dataset.version;
+        state.phase = 'setup';
+        save();
+        render();
+      });
+      return;
+    }
     state.version = card.dataset.version;
     state.phase = 'setup';
     save();

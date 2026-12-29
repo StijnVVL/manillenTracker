@@ -134,6 +134,16 @@
     </section>
   </main>
 
+  <div class="modal-overlay" id="modal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true">
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel" data-i18n="confirmNo"></button>
+        <button class="btn btn-danger" id="modal-ok" data-i18n="confirmYes"></button>
+      </div>
+    </div>
+  </div>
+
   <footer class="container app-footer" id="app-footer">
     <button class="link-btn" id="btn-clear" data-i18n="clearSession" hidden></button>
     <p class="credit" data-i18n="appBy"></p>
