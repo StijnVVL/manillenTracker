@@ -560,6 +560,11 @@ function bind() {
       hint.textContent = t('invalidPoints');
       return;
     }
+    const shooters = points.map((p, i) => p > 0 ? i : -1).filter(i => i >= 0);
+    if (shooters.length === 1 && points[shooters[0]] === 26 && points.every((p, i) => i === shooters[0] || p === 0)) {
+      points.fill(26);
+      points[shooters[0]] = 0;
+    }
     const round = { points, dealer: (state.firstDealer + (editingHearts === null ? state.heartsRounds.length : editingHearts)) % 4 };
     if (editingHearts === null) {
       state.heartsRounds.push(round);
