@@ -183,6 +183,7 @@ function renderScoring() {
   document.getElementById('btn-win-b').textContent = teamName('b');
   document.getElementById('btn-win-a').classList.toggle('selected', draftWinner === 'a');
   document.getElementById('btn-win-b').classList.toggle('selected', draftWinner === 'b');
+  document.getElementById('btn-win-flat').classList.toggle('selected', draftWinner === 'flat');
 
   const btnAdd = document.getElementById('btn-add');
   btnAdd.textContent = editingIndex === null
@@ -347,6 +348,7 @@ function bind() {
 
   document.getElementById('btn-win-a').addEventListener('click', () => { draftWinner = 'a'; render(); });
   document.getElementById('btn-win-b').addEventListener('click', () => { draftWinner = 'b'; render(); });
+  document.getElementById('btn-win-flat').addEventListener('click', () => { draftWinner = 'flat'; render(); });
 
   document.getElementById('btn-mult').addEventListener('click', () => {
     const steps = multSteps();
@@ -356,31 +358,21 @@ function bind() {
   });
 
   document.getElementById('btn-add').addEventListener('click', () => {
-    const pts = parsePoints(draftPoints);
-    if (pts === null) {
-      const hint = document.getElementById('hint');
-      hint.hidden = false;
-      hint.textContent = t('invalidPoints');
-      return;
-    }
-    const round = draftWinner === 'a'
-      ? { a: pts, b: 0, mult: draftMult }
-      : { a: 0, b: pts, mult: draftMult };
-    if (editingIndex === null) {
-      state.rounds.push(round);
+    let round;
+    if (draftWinner === 'flat') {
+      round = { a: 0, b: 0, mult: draftMult };
     } else {
-      state.rounds[editingIndex] = round;
-      editingIndex = null;
+      const pts = parsePoints(draftPoints);
+      if (pts === null) {
+        const hint = document.getElementById('hint');
+        hint.hidden = false;
+        hint.textContent = t('invalidPoints');
+        return;
+      }
+      round = draftWinner === 'a'
+        ? { a: pts, b: 0, mult: draftMult }
+        : { a: 0, b: pts, mult: draftMult };
     }
-    draftPoints = '';
-    draftWinner = 'a';
-    draftMult = MULT_STEPS[0];
-    save();
-    render();
-  });
-
-  document.getElementById('btn-flat').addEventListener('click', () => {
-    const round = { a: 0, b: 0, mult: draftMult };
     if (editingIndex === null) {
       state.rounds.push(round);
     } else {
@@ -407,8 +399,13 @@ function bind() {
     } else if (editBtn) {
       editingIndex = Number(editBtn.dataset.edit);
       const r = state.rounds[editingIndex];
-      draftWinner = r.a > 0 ? 'a' : 'b';
-      draftPoints = String(r.a > 0 ? r.a : r.b);
+      if (isFlat(r)) {
+        draftWinner = 'flat';
+        draftPoints = '';
+      } else {
+        draftWinner = r.a > 0 ? 'a' : 'b';
+        draftPoints = String(r.a > 0 ? r.a : r.b);
+      }
       draftMult = r.mult;
       render();
       document.getElementById('input-points').focus();
