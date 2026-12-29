@@ -5,12 +5,7 @@
 - Setup screen: 2 columns, each with team name + player 1 + player 2.
 - Clockwise deal order alternates columns: A1, B1, A2, B2.
 - A dealer-pick step chooses the first dealer; dealer rotates clockwise each round.
-
-## Trump selection (with passing)
-- The **dealer has first choice of trump**. If his hand is bad, he may **pass the trump** to the next player in rotation; the **dealership stays with the dealer**, only the trump choice passes on.
-- If the second player passes, the third gets the chance; if he passes too, the **dealer is forced to make trump**.
-- The app tracks **who makes trump per round** (default = the dealer) and shows it in the round history.
-- After dealing, the remaining cards lie on the table; the player who makes trump declares trump first, then may **swap 1 or both table cards** with cards from his hand. Once swapped it is permanent (no reswapping). *Rules only — no app logic for the swap.*
+- The dealer always chooses trump (no passing in the 4-player game; all 32 cards are dealt, 8 each).
 
 ## Scoring
 - Each round: one points value + an outcome pick — [team A] [team B] [Plat]. Saved via "Score opslaan".
@@ -21,7 +16,7 @@
 - Win condition: first team with a total **strictly over 120** wins. Exactly 120 does **not** win; play continues.
 
 ## History
-- Collapsible cards: round number, Plat chip on 0–0, dealer (`● name`), trump-maker, score with the winner highlighted in its team color + winner team chip, ×2/×4 when doubled.
+- Collapsible cards: round number, Plat chip on 0–0, dealer (`● name`), score with the winner highlighted in its team color + winner team chip, ×2/×4 when doubled.
 - Edit/delete per round; "Undo last round" inline on the most recent card. Totals recompute.
 
 ## Implementation notes
