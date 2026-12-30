@@ -268,7 +268,7 @@ function renderScoring() {
 
 let draftM3Points = '';
 let draftM3Outcome = 'dealer';
-let draftM3Trump = 0;
+let draftM3Trump = null;
 let draftM3Mult = 1;
 let editingM3 = null;
 
@@ -280,7 +280,7 @@ function renderScoringMet3() {
   ).join('');
   document.getElementById('chip-round-m3').textContent = `${t('round')} ${state.met3Rounds.length + 1} · ${playerName(dealer)} ${t('deals')}`;
 
-  if (editingM3 === null) draftM3Trump = dealer;
+  if (!Number.isInteger(draftM3Trump) || draftM3Trump < 0 || draftM3Trump >= state.players.length) draftM3Trump = dealer;
   state.players.forEach((_, i) => {
     document.getElementById('btn-trump-' + i).textContent = playerName(i) + (draftM3Trump === i ? ' ♛' : '');
     document.getElementById('btn-trump-' + i).classList.toggle('selected', draftM3Trump === i);
@@ -556,6 +556,7 @@ function goHome() {
       draftM3Points = '';
       draftM3Outcome = 'dealer';
       draftM3Mult = MULT_STEPS[0];
+      draftM3Trump = null;
       render();
     });
     return;
@@ -653,6 +654,7 @@ function bind() {
     const btn = ev.target.closest('[data-dealer]');
     if (!btn) return;
     state.firstDealer = Number(btn.dataset.dealer);
+    draftM3Trump = null;
     state.phase = 'scoring';
     save();
     render();
@@ -847,6 +849,7 @@ function bind() {
     draftM3Points = '';
     draftM3Outcome = 'dealer';
     draftM3Mult = MULT_STEPS[0];
+    draftM3Trump = null;
     save();
     render();
   });
@@ -902,6 +905,7 @@ function bind() {
     draftM3Points = '';
     draftM3Outcome = 'dealer';
     draftM3Mult = MULT_STEPS[0];
+    draftM3Trump = null;
     draftPoints = '';
     draftWinner = 'a';
     draftMult = MULT_STEPS[0];
