@@ -385,7 +385,7 @@ function renderScoringManillen() {
 
   const dealer = dealerIndex();
   document.getElementById('dealer-line').innerHTML = state.players.map((_, i) =>
-    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+    `<span class="dealer-item team-${i % 2 === 0 ? 'a' : 'b'}${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
   ).join('');
 
   const inputPoints = document.getElementById('input-points');

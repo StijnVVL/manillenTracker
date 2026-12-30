@@ -568,8 +568,17 @@ main.container {
   color: var(--text-tertiary);
 }
 
+.dealer-item.team-a {
+  color: var(--accent);
+}
+
+.dealer-item.team-b {
+  color: var(--accent-2);
+}
+
 .dealer-item.dealer {
   color: var(--accent);
+  font-weight: 700;
 }
 
 .input-compact {
