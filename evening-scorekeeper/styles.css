@@ -634,35 +634,15 @@ main.container {
   line-height: 2.25rem;
 }
 
-.step {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
+.entry-section-title {
+  font: var(--h6);
+  margin: 0 0 var(--space-2);
 }
 
-.step-num {
-  width: var(--h-s);
-  height: var(--h-s);
-  border-radius: 50%;
-  flex-shrink: 0;
-  margin-bottom: calc((var(--h-m) - var(--h-s)) / 2);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font: var(--text-s);
-  font-weight: 700;
-}
-
-.step-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.step-body .label {
-  margin-bottom: var(--space-1);
+.entry-section + .entry-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
 }
 
 .segmented {
@@ -699,15 +679,6 @@ main.container {
   background: var(--bg-surface);
   color: var(--text);
   box-shadow: var(--shadow-s);
-}
-
-.action-row {
-  display: flex;
-  gap: var(--space-2);
-}
-
-.action-row .btn-primary {
-  flex: 1;
 }
 
 .hearts-inputs {
