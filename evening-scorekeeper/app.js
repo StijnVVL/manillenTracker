@@ -48,7 +48,7 @@ function load() {
     }));
     if (!Array.isArray(s.met3Rounds)) s.met3Rounds = [];
     s.met3Rounds = s.met3Rounds.map(r => ({
-      outcome: ['dealer', 'opponents', 'flat'].includes(r.outcome) ? r.outcome : 'dealer',
+      outcome: ['trump', 'opponents', 'flat'].includes(r.outcome) ? r.outcome : (r.outcome === 'dealer' ? 'trump' : 'trump'),
       points: Number.isInteger(r.points) && r.points >= 0 ? r.points : 0,
       mult: MULT_STEPS.includes(r.mult) ? r.mult : 1,
       trumpMaker: Number.isInteger(r.trumpMaker) ? r.trumpMaker % 3 : 0,
@@ -77,10 +77,10 @@ function isMet3() {
 function met3Totals() {
   const t = state.players.map(() => 0);
   state.met3Rounds.forEach(r => {
-    if (r.outcome === 'dealer') {
-      t[r.dealer] += r.points * r.mult;
+    if (r.outcome === 'trump') {
+      t[r.trumpMaker] += r.points * r.mult;
     } else if (r.outcome === 'opponents') {
-      state.players.forEach((_, i) => { if (i !== r.dealer) t[i] += r.points * r.mult; });
+      state.players.forEach((_, i) => { if (i !== r.trumpMaker) t[i] += r.points * r.mult; });
     }
   });
   return t;
@@ -270,7 +270,7 @@ function renderScoring() {
 }
 
 let draftM3Points = '';
-let draftM3Outcome = 'dealer';
+let draftM3Outcome = 'trump';
 let draftM3Trump = null;
 let draftM3Mult = 1;
 let editingM3 = null;
@@ -291,7 +291,7 @@ function renderScoringMet3() {
 
   const input = document.getElementById('input-points-m3');
   if (document.activeElement !== input) input.value = draftM3Points;
-  document.getElementById('btn-out-dealer').classList.toggle('selected', draftM3Outcome === 'dealer');
+  document.getElementById('btn-out-trump').classList.toggle('selected', draftM3Outcome === 'trump');
   document.getElementById('btn-out-opp').classList.toggle('selected', draftM3Outcome === 'opponents');
   document.getElementById('btn-out-flat').classList.toggle('selected', draftM3Outcome === 'flat');
 
@@ -316,7 +316,7 @@ function renderScoringMet3() {
       : `${r.points}${r.mult > 1 ? ' ×' + r.mult : ''}`;
     const winnerChip = r.outcome === 'flat'
       ? ''
-      : `<span class="chip ${r.outcome === 'dealer' ? 'chip-a' : 'chip-b'}">${r.outcome === 'dealer' ? playerName(r.dealer) : t('outcomeOpp')}</span>`;
+      : `<span class="chip ${r.outcome === 'trump' ? 'chip-a' : 'chip-b'}">${r.outcome === 'trump' ? playerName(r.trumpMaker) : t('outcomeOpp')}</span>`;
     return `
     <li class="history-item">
       <details class="round-details">
@@ -557,7 +557,7 @@ function goHome() {
       draftMult = MULT_STEPS[0];
       draftHearts = ['', '', '', ''];
       draftM3Points = '';
-      draftM3Outcome = 'dealer';
+      draftM3Outcome = 'trump';
       draftM3Mult = MULT_STEPS[0];
       draftM3Trump = null;
       render();
@@ -817,7 +817,7 @@ function bind() {
   [0, 1, 2].forEach(i => {
     document.getElementById('btn-trump-' + i).addEventListener('click', () => { draftM3Trump = i; render(); });
   });
-  document.getElementById('btn-out-dealer').addEventListener('click', () => { draftM3Outcome = 'dealer'; render(); });
+  document.getElementById('btn-out-trump').addEventListener('click', () => { draftM3Outcome = 'trump'; render(); });
   document.getElementById('btn-out-opp').addEventListener('click', () => { draftM3Outcome = 'opponents'; render(); });
   document.getElementById('btn-out-flat').addEventListener('click', () => { draftM3Outcome = 'flat'; render(); });
 
@@ -850,7 +850,7 @@ function bind() {
       editingM3 = null;
     }
     draftM3Points = '';
-    draftM3Outcome = 'dealer';
+    draftM3Outcome = 'trump';
     draftM3Mult = MULT_STEPS[0];
     draftM3Trump = null;
     save();
@@ -882,7 +882,7 @@ function bind() {
       if (editingM3 === i) {
         editingM3 = null;
         draftM3Points = '';
-        draftM3Outcome = 'dealer';
+        draftM3Outcome = 'trump';
         draftM3Mult = MULT_STEPS[0];
       } else if (editingM3 !== null && editingM3 > i) {
         editingM3--;
@@ -906,7 +906,7 @@ function bind() {
     editingHearts = null;
     editingM3 = null;
     draftM3Points = '';
-    draftM3Outcome = 'dealer';
+    draftM3Outcome = 'trump';
     draftM3Mult = MULT_STEPS[0];
     draftM3Trump = null;
     draftPoints = '';
