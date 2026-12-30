@@ -300,6 +300,15 @@ function renderScoringMet3() {
   document.getElementById('btn-mult-m3').textContent = draftM3Mult === 1
     ? t('noDouble')
     : t('mult') + ' ×' + draftM3Mult;
+
+  const calc = document.getElementById('score-calc-m3');
+  const draftPts = parsePoints(draftM3Points);
+  if (draftM3Mult > 1 && draftM3Points !== '' && draftPts !== null) {
+    calc.hidden = false;
+    calc.textContent = `${draftPts} × ${draftM3Mult} = ${draftPts * draftM3Mult}`;
+  } else {
+    calc.hidden = true;
+  }
   document.getElementById('btn-add-m3').textContent = editingM3 === null
     ? t('addRound')
     : t('saveRound', { n: editingM3 + 1 });

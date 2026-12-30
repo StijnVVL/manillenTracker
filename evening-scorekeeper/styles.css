@@ -639,6 +639,13 @@ main.container {
   margin: 0 0 var(--space-2);
 }
 
+.score-calc {
+  font: var(--text-xs);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-2);
+}
+
 .entry-section + .entry-section {
   margin-top: var(--space-3);
   padding-top: var(--space-3);
