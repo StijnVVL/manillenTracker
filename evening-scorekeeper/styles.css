@@ -688,6 +688,11 @@ main.container {
   box-shadow: var(--shadow-s);
 }
 
+.segmented .seg:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
 .hearts-inputs {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -297,18 +297,13 @@ function renderScoringMet3() {
 
   const steps = multSteps3();
   if (!steps.includes(draftM3Mult)) draftM3Mult = steps[0];
-  document.getElementById('btn-mult-m3').textContent = draftM3Mult === 1
-    ? t('noDouble')
-    : t('mult') + ' ×' + draftM3Mult;
+  [1, 2, 4].forEach(m => {
+    const btn = document.getElementById('btn-mult-' + m);
+    btn.classList.toggle('selected', draftM3Mult === m);
+    btn.disabled = !steps.includes(m);
+  });
 
-  const calc = document.getElementById('score-calc-m3');
-  const draftPts = parsePoints(draftM3Points);
-  if (draftM3Mult > 1 && draftM3Points !== '' && draftPts !== null) {
-    calc.hidden = false;
-    calc.textContent = `${draftPts} × ${draftM3Mult} = ${draftPts * draftM3Mult}`;
-  } else {
-    calc.hidden = true;
-  }
+  updateScoreCalcM3();
   document.getElementById('btn-add-m3').textContent = editingM3 === null
     ? t('addRound')
     : t('saveRound', { n: editingM3 + 1 });
@@ -349,6 +344,17 @@ function renderScoringMet3() {
     </li>
   `;
   }).join('');
+}
+
+function updateScoreCalcM3() {
+  const calc = document.getElementById('score-calc-m3');
+  const draftPts = parsePoints(draftM3Points);
+  if (draftM3Mult > 1 && draftM3Points !== '' && draftPts !== null) {
+    calc.hidden = false;
+    calc.textContent = `${draftPts} × ${draftM3Mult} = ${draftPts * draftM3Mult}`;
+  } else {
+    calc.hidden = true;
+  }
 }
 
 function multSteps3() {
@@ -825,7 +831,7 @@ function bind() {
   });
 
   const pointsM3 = document.getElementById('input-points-m3');
-  pointsM3.addEventListener('input', () => { draftM3Points = pointsM3.value; });
+  pointsM3.addEventListener('input', () => { draftM3Points = pointsM3.value; updateScoreCalcM3(); });
 
   [0, 1, 2].forEach(i => {
     document.getElementById('btn-trump-' + i).addEventListener('click', () => { draftM3Trump = i; render(); });
@@ -834,11 +840,8 @@ function bind() {
   document.getElementById('btn-out-opp').addEventListener('click', () => { draftM3Outcome = 'opponents'; render(); });
   document.getElementById('btn-out-flat').addEventListener('click', () => { draftM3Outcome = 'flat'; render(); });
 
-  document.getElementById('btn-mult-m3').addEventListener('click', () => {
-    const steps = multSteps3();
-    const next = steps.indexOf(draftM3Mult) + 1;
-    draftM3Mult = steps[next % steps.length];
-    render();
+  [1, 2, 4].forEach(m => {
+    document.getElementById('btn-mult-' + m).addEventListener('click', () => { draftM3Mult = m; render(); });
   });
 
   document.getElementById('btn-add-m3').addEventListener('click', () => {
