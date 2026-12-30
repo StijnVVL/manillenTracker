@@ -346,6 +346,17 @@ function renderScoringMet3() {
   }).join('');
 }
 
+function updateScoreCalc() {
+  const calc = document.getElementById('score-calc');
+  const draftPts = parsePoints(draftPoints);
+  if (draftMult > 1 && draftPoints !== '' && draftPts !== null) {
+    calc.hidden = false;
+    calc.textContent = `${draftPts} × ${draftMult} = ${draftPts * draftMult}`;
+  } else {
+    calc.hidden = true;
+  }
+}
+
 function updateScoreCalcM3() {
   const calc = document.getElementById('score-calc-m3');
   const draftPts = parsePoints(draftM3Points);
@@ -391,9 +402,13 @@ function renderScoringManillen() {
     : t('saveRound', { n: editingIndex + 1 });
   const steps = multSteps();
   if (!steps.includes(draftMult)) draftMult = steps[0];
-  document.getElementById('btn-mult').textContent = draftMult === 1
-    ? t('noDouble')
-    : t('mult') + ' ×' + draftMult;
+  [1, 2, 4].forEach(m => {
+    const btn = document.getElementById('btn-mult4-' + m);
+    btn.classList.toggle('selected', draftMult === m);
+    btn.disabled = !steps.includes(m);
+  });
+
+  updateScoreCalc();
 
   const hint = document.getElementById('hint');
   const forcedDouble = editingIndex === null && state.rounds.length > 0 && isFlat(state.rounds[state.rounds.length - 1]);
@@ -683,17 +698,14 @@ function bind() {
   });
 
   const scorePoints = document.getElementById('input-points');
-  scorePoints.addEventListener('input', () => { draftPoints = scorePoints.value; });
+  scorePoints.addEventListener('input', () => { draftPoints = scorePoints.value; updateScoreCalc(); });
 
   document.getElementById('btn-win-a').addEventListener('click', () => { draftWinner = 'a'; render(); });
   document.getElementById('btn-win-b').addEventListener('click', () => { draftWinner = 'b'; render(); });
   document.getElementById('btn-win-flat').addEventListener('click', () => { draftWinner = 'flat'; render(); });
 
-  document.getElementById('btn-mult').addEventListener('click', () => {
-    const steps = multSteps();
-    const next = steps.indexOf(draftMult) + 1;
-    draftMult = steps[next % steps.length];
-    render();
+  [1, 2, 4].forEach(m => {
+    document.getElementById('btn-mult4-' + m).addEventListener('click', () => { draftMult = m; render(); });
   });
 
   document.getElementById('btn-add').addEventListener('click', () => {

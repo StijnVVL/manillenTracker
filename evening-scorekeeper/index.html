@@ -128,16 +128,29 @@
       </div>
 
       <div class="card" style="margin-top: var(--space-2);">
-        <label class="label" for="input-points" data-i18n="pointsRound"></label>
-        <input class="input input-compact" id="input-points" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
-        <div class="winner-row">
-          <button class="btn btn-secondary winner-btn" id="btn-win-a"></button>
-          <button class="btn btn-secondary winner-btn" id="btn-win-b"></button>
-          <button class="btn btn-secondary winner-btn" id="btn-win-flat" data-i18n="flat"></button>
+        <div class="entry-section">
+          <h3 class="entry-section-title" data-i18n="preround"></h3>
+          <span class="label" data-i18n="mult"></span>
+          <div class="segmented">
+            <button class="seg seg-plain" id="btn-mult4-1" data-i18n="multNone"></button>
+            <button class="seg seg-plain" id="btn-mult4-2">×2</button>
+            <button class="seg seg-plain" id="btn-mult4-4">×4</button>
+          </div>
+        </div>
+        <div class="entry-section">
+          <h3 class="entry-section-title" data-i18n="postround"></h3>
+          <label class="label" for="input-points" data-i18n="pointsRound"></label>
+          <input class="input input-compact" id="input-points" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+          <p class="score-calc" id="score-calc" hidden></p>
+          <span class="label" data-i18n="outcomeLabel"></span>
+          <div class="winner-row">
+            <button class="btn btn-secondary winner-btn" id="btn-win-a"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-win-b"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-win-flat" data-i18n="flat"></button>
+          </div>
         </div>
         <p class="hint" id="hint" hidden></p>
-        <button class="btn btn-secondary btn-block" id="btn-mult" style="margin-bottom: var(--space-2); margin-top: var(--space-2);"></button>
-        <button class="btn btn-primary btn-block" id="btn-add"></button>
+        <button class="btn btn-primary btn-block" id="btn-add" style="margin-top: var(--space-2);"></button>
       </div>
 
       <div class="card" style="margin-top: var(--space-2);">
