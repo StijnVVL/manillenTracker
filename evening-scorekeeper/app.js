@@ -31,7 +31,10 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const s = { ...defaultState(), ...JSON.parse(raw) };
-    if (!Array.isArray(s.players) || s.players.length !== 4) s.players = defaultState(s.lang).players;
+    if (!Array.isArray(s.players) || s.players.length === 0) s.players = defaultState(s.lang).players;
+    const expectedPlayers = (s.game === 'manillen' && s.version === '3') ? 3 : 4;
+    while (s.players.length > expectedPlayers) s.players.pop();
+    while (s.players.length < expectedPlayers) s.players.push(I18N[s.lang].player.replace('{n}', s.players.length + 1));
     if (!Array.isArray(s.rounds)) s.rounds = [];
     s.rounds = s.rounds.map((r, i) => {
       const flatPrev = i > 0 && s.rounds[i - 1] && s.rounds[i - 1].a === 0 && s.rounds[i - 1].b === 0;
