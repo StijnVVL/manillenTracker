@@ -274,19 +274,15 @@ let editingM3 = null;
 
 function renderScoringMet3() {
   const totals3 = met3Totals();
-  document.getElementById('score-grid-m3').innerHTML = state.players.map((_, i) =>
-    `<div class="score-cell"><div class="score score-h${i % 2}">${totals3[i]}</div><div class="team-name">${playerName(i)}</div></div>`
-  ).join('');
-  document.getElementById('chip-round-m3').textContent = t('round') + ' ' + (state.met3Rounds.length + 1);
-
   const dealer = dealerIndex();
-  document.getElementById('dealer-line-m3').innerHTML = state.players.map((_, i) =>
-    `<span class="dealer-item${i === dealer ? ' dealer' : ''}">${i === dealer ? '●' : '○'} ${playerName(i)}</span>`
+  document.getElementById('score-grid-m3').innerHTML = state.players.map((_, i) =>
+    `<div class="score-cell"><div class="score score-h${i}">${totals3[i]}</div><div class="team-name">${playerName(i)}${i === dealer ? ' ●' : ''}</div></div>`
   ).join('');
+  document.getElementById('chip-round-m3').textContent = `${t('round')} ${state.met3Rounds.length + 1} · ${playerName(dealer)} ${t('deals')}`;
 
   if (editingM3 === null) draftM3Trump = dealer;
   state.players.forEach((_, i) => {
-    document.getElementById('btn-trump-' + i).textContent = playerName(i);
+    document.getElementById('btn-trump-' + i).textContent = playerName(i) + (draftM3Trump === i ? ' ♛' : '');
     document.getElementById('btn-trump-' + i).classList.toggle('selected', draftM3Trump === i);
   });
 

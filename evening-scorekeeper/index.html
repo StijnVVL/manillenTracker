@@ -174,29 +174,46 @@
 
       <div id="scoring-met3" hidden>
         <div class="card score-card">
-          <div class="score-grid" id="score-grid-m3"></div>
-          <div class="dealer-line" id="dealer-line-m3"></div>
+          <div class="score-grid score-grid-compact" id="score-grid-m3"></div>
           <div class="chip-row">
             <span class="chip" id="chip-round-m3"></span>
           </div>
         </div>
         <div class="card" style="margin-top: var(--space-2);">
-          <label class="label" data-i18n="trumpMakerLabel"></label>
-          <div class="winner-row" id="trump-row">
-            <button class="btn btn-secondary winner-btn" id="btn-trump-0"></button>
-            <button class="btn btn-secondary winner-btn" id="btn-trump-1"></button>
-            <button class="btn btn-secondary winner-btn" id="btn-trump-2"></button>
+          <div class="step">
+            <span class="step-num">1</span>
+            <div class="step-body">
+              <label class="label" for="input-points-m3" data-i18n="pointsRound"></label>
+              <input class="input input-compact" id="input-points-m3" type="number" inputmode="numeric" min="0" placeholder="0">
+            </div>
           </div>
-          <label class="label" for="input-points-m3" data-i18n="pointsRound"></label>
-          <input class="input input-compact" id="input-points-m3" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
-          <div class="winner-row">
-            <button class="btn btn-secondary winner-btn" id="btn-out-dealer" data-i18n="outcomeDealer"></button>
-            <button class="btn btn-secondary winner-btn" id="btn-out-opp" data-i18n="outcomeOpp"></button>
-            <button class="btn btn-secondary winner-btn" id="btn-out-flat" data-i18n="flat"></button>
+          <div class="step">
+            <span class="step-num">2</span>
+            <div class="step-body">
+              <span class="label" data-i18n="outcomeLabel"></span>
+              <div class="segmented">
+                <button class="seg" id="btn-out-dealer" data-i18n="outcomeDealerShort"></button>
+                <button class="seg" id="btn-out-opp" data-i18n="outcomeOppShort"></button>
+                <button class="seg" id="btn-out-flat" data-i18n="flat"></button>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <span class="step-num">3</span>
+            <div class="step-body">
+              <span class="label" data-i18n="trumpMakerLabel"></span>
+              <div class="segmented">
+                <button class="seg seg-plain" id="btn-trump-0"></button>
+                <button class="seg seg-plain" id="btn-trump-1"></button>
+                <button class="seg seg-plain" id="btn-trump-2"></button>
+              </div>
+            </div>
           </div>
           <p class="hint" id="hint-m3" hidden></p>
-          <button class="btn btn-secondary btn-block" id="btn-mult-m3" style="margin-bottom: var(--space-2); margin-top: var(--space-2);"></button>
-          <button class="btn btn-primary btn-block" id="btn-add-m3"></button>
+          <div class="action-row" style="margin-top: var(--space-2);">
+            <button class="btn btn-secondary" id="btn-mult-m3" style="white-space:nowrap;"></button>
+            <button class="btn btn-primary" id="btn-add-m3"></button>
+          </div>
         </div>
         <div class="card" style="margin-top: var(--space-2);">
           <h2 class="history-title" data-i18n="history"></h2>
