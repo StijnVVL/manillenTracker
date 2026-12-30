@@ -498,6 +498,17 @@ main.container {
   transform: rotate(90deg);
 }
 
+.round-body {
+  padding-top: var(--space-2);
+}
+
+.round-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
 .round-actions {
   display: flex;
   gap: var(--space-1);

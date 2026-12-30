@@ -322,15 +322,19 @@ function renderScoringMet3() {
       <details class="round-details">
         <summary class="round-summary">
           <span class="history-round">${t('round')} ${i + 1}</span>
-          <span class="history-dealer">● ${playerName(r.dealer)}</span>
-          <span class="history-dealer">♛ ${playerName(r.trumpMaker)}</span>
           <span class="history-score">${scoreText}</span>
           ${winnerChip}
         </summary>
-        <div class="round-actions">
-          <button class="mini-btn" data-edit-m3="${i}">${t('edit')}</button>
-          <button class="mini-btn danger" data-delete-m3="${i}">${t('delete')}</button>
-          ${i === state.met3Rounds.length - 1 ? `<button class="mini-btn danger" data-undo-m3>${t('undoLast')}</button>` : ''}
+        <div class="round-body">
+          <div class="round-meta">
+            <span class="history-dealer">● ${playerName(r.dealer)}</span>
+            <span class="history-dealer">♛ ${playerName(r.trumpMaker)}</span>
+          </div>
+          <div class="round-actions">
+            <button class="mini-btn" data-edit-m3="${i}">${t('edit')}</button>
+            <button class="mini-btn danger" data-delete-m3="${i}">${t('delete')}</button>
+            ${i === state.met3Rounds.length - 1 ? `<button class="mini-btn danger" data-undo-m3>${t('undoLast')}</button>` : ''}
+          </div>
         </div>
       </details>
     </li>
