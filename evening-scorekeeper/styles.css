@@ -46,6 +46,7 @@
 
   --focus-ring: rgba(240, 179, 92, 0.32);
 
+  --text-xs: 0.6875rem/1rem;
   --text-s: 0.8125rem/1.25rem;
   --text-m: 1rem/1.5rem;
   --text-l: 1.0625rem/1.75rem;
@@ -70,7 +71,15 @@ body {
   font: var(--text-m);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
 }
+
+main.container {
+  flex: 1 0 auto;
+  width: 100%;
+} 
 
 .container {
   max-width: 30rem;
@@ -205,19 +214,166 @@ body {
 }
 
 .app-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: var(--h-m) 1fr var(--h-m);
   align-items: center;
-  justify-content: space-between;
+  width: 100%;
   padding-top: var(--space-3);
   padding-bottom: var(--space-2);
 }
 
-.app-title {
-  font: var(--h5);
-  margin: 0;
+.app-logo {
+  height: 2.25rem;
+  width: auto;
+  justify-self: start;
+  display: block;
 }
 
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--h-m);
+  height: var(--h-m);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.game-pill {
+  justify-self: end;
+  font: var(--text-xs);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: var(--space-1) var(--pad-s);
+  white-space: nowrap;
+}
+
+.back-btn[hidden] {
+  display: none;
+}
+
+.home-title {
+  font: var(--h4);
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.game-list {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.game-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--h-l);
+  padding: 0 var(--pad-l);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow-s);
+  color: var(--text);
+  font: var(--text-l);
+  font-family: var(--font);
+  cursor: pointer;
+  transition: border-color var(--duration), box-shadow var(--duration);
+}
+
+.game-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+  min-width: 0;
+}
+
+.game-icon {
+  width: 1.5rem;
+  height: 1.9375rem;
+  flex-shrink: 0;
+  display: block;
+}
+
+.game-card:hover {
+  border-color: var(--accent);
+}
+
+.game-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-s);
+}
+
+.game-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-tertiary);
+}
+
+.game-chevron svg {
+  display: block;
+}
+
+.chip-default {
+  color: var(--accent);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3);
+  z-index: 10;
+}
+
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal {
+  width: 100%;
+  max-width: 20rem;
+  box-shadow: var(--shadow-popup);
+}
+
+.modal-text {
+  font: var(--text-m);
+  margin: 0 0 var(--space-3);
+}
+
+.modal-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.modal-actions .btn {
+  flex: 1;
+}
+
+.app-footer {
+  width: 100%;
+  text-align: center;
+  padding-bottom: var(--space-3);
+}
+
+.credit {
+  font: var(--text-xs);
+  color: var(--text-tertiary);
+  margin: var(--space-2) 0 0;
+} 
+
 .lang-toggle {
+  justify-self: end;
   display: flex;
   background: var(--bg-subtle);
   border-radius: var(--radius-s);
@@ -244,11 +400,6 @@ body {
 
 .lang-toggle[hidden] {
   display: none;
-}
-
-.app-footer {
-  text-align: center;
-  padding-bottom: var(--space-4);
 }
 
 .link-btn {
@@ -347,6 +498,17 @@ body {
   transform: rotate(90deg);
 }
 
+.round-body {
+  padding-top: var(--space-2);
+}
+
+.round-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
 .round-actions {
   display: flex;
   gap: var(--space-1);
@@ -406,14 +568,144 @@ body {
   color: var(--text-tertiary);
 }
 
+.dealer-item.team-a {
+  color: var(--accent);
+}
+
+.dealer-item.team-b {
+  color: var(--accent-2);
+}
+
 .dealer-item.dealer {
   color: var(--accent);
+  font-weight: 700;
 }
 
 .input-compact {
   min-height: var(--h-m);
   font: var(--h5);
   text-align: center;
+}
+
+.winner-row {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.winner-btn {
+  flex: 1;
+}
+
+.winner-btn.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.score-grid {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.score-cell {
+  flex: 1;
+  min-width: 0;
+}
+
+.score-cell .score {
+  font: var(--score-sm);
+  font-size: 2rem;
+  line-height: 2.25rem;
+}
+
+.score-cell .team-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-h0 {
+  color: var(--accent);
+}
+
+.score-h1 {
+  color: var(--accent-2);
+}
+
+.score-h2 {
+  color: var(--info);
+}
+
+.score-grid-compact .score {
+  font-size: 2rem;
+  line-height: 2.25rem;
+}
+
+.entry-section-title {
+  font: var(--h6);
+  margin: 0 0 var(--space-2);
+}
+
+.score-calc {
+  font: var(--text-xs);
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+  margin: calc(-1 * var(--space-2)) 0 var(--space-2);
+}
+
+.entry-section + .entry-section {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.segmented {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+}
+
+.segmented .seg {
+  flex: 1;
+  min-height: var(--h-m);
+  padding: 0 var(--pad-s);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font: var(--text-m);
+  font-family: var(--font);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--duration), color var(--duration);
+}
+
+.segmented .seg.selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.segmented .seg.selected.seg-plain {
+  background: var(--bg-surface);
+  color: var(--text);
+  box-shadow: var(--shadow-s);
+}
+
+.segmented .seg:disabled {
+  opacity: var(--disabled-opacity);
+  cursor: default;
+}
+
+.hearts-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
 }
 
 .hint.muted {

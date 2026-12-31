@@ -8,7 +8,9 @@
 </head>
 <body>
   <header class="container app-header">
-    <h1 class="app-title" data-i18n="appTitle"></h1>
+    <button class="back-btn" id="btn-back" hidden aria-label="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <svg class="app-logo" viewBox="0 0 240 64" role="img" aria-label="Scorekeeper"><rect x="2" y="2" width="60" height="60" rx="16" fill="#221e33" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/><rect x="20" y="12" width="24" height="40" rx="6" fill="#ff8f6b" transform="rotate(10 32 32)" opacity="0.85"/><rect x="20" y="12" width="24" height="40" rx="6" fill="#f0b35c" transform="rotate(-6 32 32)"/><path fill="#2a1e07" transform="translate(32 34) rotate(-6) translate(-32 -34)" d="M32 20c-4 6-8 10-8 14a5 5 0 0 0 8 4c0 3-1.5 5-3 6h6c-1.5-1-3-3-3-6a5 5 0 0 0 8-4c0-4-4-8-8-14z"/><text x="72" y="41" font-family="Manrope, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="0.5"><tspan fill="#f0b35c">Score</tspan><tspan fill="#f3efff">keeper</tspan></text></svg>
+    <span class="game-pill" id="game-pill" hidden></span>
     <div class="lang-toggle" hidden>
       <button class="lang-btn" data-lang="nl">NL</button>
       <button class="lang-btn" data-lang="en">EN</button>
@@ -16,8 +18,65 @@
   </header>
 
   <main class="container">
+    <section id="view-home" class="view" hidden>
+      <h2 class="home-title" data-i18n="chooseGame"></h2>
+      <div class="game-list" id="game-list">
+        <button class="game-card" data-game="manillen">
+          <span class="game-label"><svg class="game-icon" viewBox="0 0 28 36"><rect x="1" y="1" width="26" height="34" rx="5" fill="#f3efff"/><text x="4" y="12" font-size="9" font-weight="800" fill="#221e33" font-family="Manrope, system-ui, sans-serif">10</text><text x="14" y="27" font-size="13" text-anchor="middle" fill="#221e33">♣</text></svg><span data-i18n="manillen"></span></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="game-card" data-game="kleurenwiezen">
+          <span class="game-label"><svg class="game-icon" viewBox="0 0 28 36"><rect x="1" y="1" width="26" height="34" rx="5" fill="#f3efff"/><text x="4" y="12" font-size="9" font-weight="800" fill="#ff5c5c" font-family="Manrope, system-ui, sans-serif">A</text><text x="14" y="27" font-size="13" text-anchor="middle" fill="#ff5c5c">♥</text></svg><span data-i18n="kleurenwiezen"></span></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="game-card" data-game="suites-trixes">
+          <span class="game-label"><svg class="game-icon" viewBox="0 0 28 36"><rect x="1" y="1" width="26" height="34" rx="5" fill="#f3efff"/><text x="4" y="12" font-size="9" font-weight="800" fill="#ff5c5c" font-family="Manrope, system-ui, sans-serif">2</text><text x="14" y="27" font-size="13" text-anchor="middle" fill="#ff5c5c">♦</text></svg><span data-i18n="suites"></span></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+        <button class="game-card" data-game="hartenjagen">
+          <span class="game-label"><svg class="game-icon" viewBox="0 0 28 36"><rect x="1" y="1" width="26" height="34" rx="5" fill="#f3efff"/><text x="4" y="12" font-size="9" font-weight="800" fill="#221e33" font-family="Manrope, system-ui, sans-serif">Q</text><text x="14" y="27" font-size="13" text-anchor="middle" fill="#221e33">♠</text></svg><span data-i18n="hartenjagen"></span></span>
+          <span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-soon" class="view" hidden>
+      <h2 class="home-title" data-i18n="soonTitle"></h2>
+      <p class="home-sub" id="soon-text"></p>
+    </section>
+
+    <section id="view-versions" class="view" hidden>
+      <h2 class="home-title" data-i18n="chooseVersion"></h2>
+      <div class="game-list">
+        <button class="game-card" data-version="4"><span data-i18n="v4"></span><span class="chip chip-default" data-i18n="defaultChip"></span><span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="game-card" data-version="3"><span data-i18n="v3"></span><span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+        <button class="game-card" data-version="2"><span data-i18n="v2"></span><span class="game-chevron"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </section>
+
     <section id="view-setup" class="view" hidden>
-      <div class="card">
+      <h2 class="home-title" data-i18n="setupTitle"></h2>
+      <div class="card" id="setup-hearts" hidden>
+        <label class="label" for="input-h1" id="label-h1"></label>
+        <input class="input" id="input-h1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h2" id="label-h2"></label>
+        <input class="input" id="input-h2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h3" id="label-h3"></label>
+        <input class="input" id="input-h3" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-h4" id="label-h4"></label>
+        <input class="input" id="input-h4" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-block" id="btn-start-h" data-i18n="start"></button>
+      </div>
+      <div class="card" id="setup-met3" hidden>
+        <label class="label" for="input-m1" id="label-m1"></label>
+        <input class="input" id="input-m1" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-m2" id="label-m2"></label>
+        <input class="input" id="input-m2" type="text" maxlength="24" style="margin-bottom: var(--space-2);">
+        <label class="label" for="input-m3" id="label-m3"></label>
+        <input class="input" id="input-m3" type="text" maxlength="24" style="margin-bottom: var(--space-4);">
+        <button class="btn btn-primary btn-block" id="btn-start-m3" data-i18n="start"></button>
+      </div>
+      <div class="card" id="setup-manillen">
         <div class="setup-grid">
           <div class="setup-col">
             <label class="label" for="input-teamA" data-i18n="teamA"></label>
@@ -42,14 +101,15 @@
     </section>
 
     <section id="view-dealer" class="view" hidden>
+      <h2 class="home-title" data-i18n="chooseDealer"></h2>
       <div class="card">
-        <h2 class="history-title" data-i18n="chooseDealer"></h2>
         <div class="dealer-pick" id="dealer-pick"></div>
         <p class="hint muted" data-i18n="dealerHint" style="margin-top: var(--space-3); margin-bottom: 0;"></p>
       </div>
     </section>
 
     <section id="view-scoring" class="view" hidden>
+      <div id="scoring-manillen">
       <div class="card score-card">
         <div class="score-duo">
           <div class="score-side">
@@ -68,19 +128,106 @@
       </div>
 
       <div class="card" style="margin-top: var(--space-2);">
-        <label class="label" for="input-a" id="label-a"></label>
-        <input class="input input-compact" id="input-a" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
-        <label class="label" for="input-b" id="label-b"></label>
-        <input class="input input-compact" id="input-b" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+        <div class="entry-section">
+          <h3 class="entry-section-title" data-i18n="preround"></h3>
+          <span class="label" data-i18n="mult"></span>
+          <div class="segmented">
+            <button class="seg seg-plain" id="btn-mult4-1" data-i18n="multNone"></button>
+            <button class="seg seg-plain" id="btn-mult4-2">×2</button>
+            <button class="seg seg-plain" id="btn-mult4-4">×4</button>
+          </div>
+        </div>
+        <div class="entry-section">
+          <h3 class="entry-section-title" data-i18n="postround"></h3>
+          <label class="label" for="input-points" data-i18n="pointsRound"></label>
+          <input class="input input-compact" id="input-points" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+          <p class="score-calc" id="score-calc" hidden></p>
+          <span class="label" data-i18n="outcomeLabel"></span>
+          <div class="winner-row">
+            <button class="btn btn-secondary winner-btn" id="btn-win-a"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-win-b"></button>
+            <button class="btn btn-secondary winner-btn" id="btn-win-flat" data-i18n="flat"></button>
+          </div>
+        </div>
         <p class="hint" id="hint" hidden></p>
-        <button class="btn btn-secondary btn-block" id="btn-mult" style="margin-bottom: var(--space-2);"></button>
-        <button class="btn btn-primary btn-block" id="btn-add"></button>
+        <button class="btn btn-primary btn-block" id="btn-add" style="margin-top: var(--space-2);"></button>
       </div>
 
       <div class="card" style="margin-top: var(--space-2);">
         <h2 class="history-title" data-i18n="history"></h2>
         <p class="hint muted" id="no-rounds" data-i18n="noRounds" hidden></p>
         <ul class="history-list" id="history-list"></ul>
+      </div>
+      </div>
+
+      <div id="scoring-hearts" hidden>
+        <div class="card score-card">
+          <div class="score-grid" id="score-grid-h"></div>
+          <div class="dealer-line" id="dealer-line-h"></div>
+          <div class="chip-row">
+            <span class="chip" id="chip-round-h"></span>
+          </div>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <div class="hearts-inputs">
+            <div><label class="label" for="input-hp1" id="label-hp1"></label><input class="input input-compact" id="input-hp1" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp2" id="label-hp2"></label><input class="input input-compact" id="input-hp2" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp3" id="label-hp3"></label><input class="input input-compact" id="input-hp3" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+            <div><label class="label" for="input-hp4" id="label-hp4"></label><input class="input input-compact" id="input-hp4" type="number" inputmode="numeric" min="0" placeholder="0"></div>
+          </div>
+          <p class="hint" id="hint-h" hidden style="margin-top: var(--space-2);"></p>
+          <button class="btn btn-primary btn-block" id="btn-add-h" style="margin-top: var(--space-2);"></button>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <h2 class="history-title" data-i18n="history"></h2>
+          <p class="hint muted" id="no-rounds-h" data-i18n="noRounds" hidden></p>
+          <ul class="history-list" id="history-list-h"></ul>
+        </div>
+      </div>
+
+      <div id="scoring-met3" hidden>
+        <div class="card score-card">
+          <div class="score-grid score-grid-compact" id="score-grid-m3"></div>
+          <div class="chip-row">
+            <span class="chip" id="chip-round-m3"></span>
+          </div>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <div class="entry-section">
+            <h3 class="entry-section-title" data-i18n="preround"></h3>
+            <span class="label" data-i18n="trumpMakerLabel"></span>
+            <div class="segmented" style="margin-bottom: var(--space-2);">
+              <button class="seg seg-plain" id="btn-trump-0"></button>
+              <button class="seg seg-plain" id="btn-trump-1"></button>
+              <button class="seg seg-plain" id="btn-trump-2"></button>
+            </div>
+            <span class="label" data-i18n="mult"></span>
+            <div class="segmented">
+              <button class="seg seg-plain" id="btn-mult-1" data-i18n="multNone"></button>
+              <button class="seg seg-plain" id="btn-mult-2">×2</button>
+              <button class="seg seg-plain" id="btn-mult-4">×4</button>
+            </div>
+          </div>
+          <div class="entry-section">
+            <h3 class="entry-section-title" data-i18n="postround"></h3>
+            <label class="label" for="input-points-m3" data-i18n="pointsRound"></label>
+            <input class="input input-compact" id="input-points-m3" type="number" inputmode="numeric" min="0" placeholder="0" style="margin-bottom: var(--space-2);">
+            <p class="score-calc" id="score-calc-m3" hidden></p>
+            <span class="label" data-i18n="outcomeLabel"></span>
+            <div class="segmented">
+              <button class="seg" id="btn-out-trump" data-i18n="outcomeTrumpShort"></button>
+              <button class="seg" id="btn-out-opp" data-i18n="outcomeOppShort"></button>
+              <button class="seg" id="btn-out-flat" data-i18n="flat"></button>
+            </div>
+          </div>
+          <p class="hint" id="hint-m3" hidden></p>
+          <button class="btn btn-primary btn-block" id="btn-add-m3" style="margin-top: var(--space-2);"></button>
+        </div>
+        <div class="card" style="margin-top: var(--space-2);">
+          <h2 class="history-title" data-i18n="history"></h2>
+          <p class="hint muted" id="no-rounds-m3" data-i18n="noRounds" hidden></p>
+          <ul class="history-list" id="history-list-m3"></ul>
+        </div>
       </div>
     </section>
 
@@ -97,8 +244,19 @@
     </section>
   </main>
 
-  <footer class="container app-footer" id="app-footer" hidden>
-    <button class="link-btn" id="btn-clear" data-i18n="clearSession"></button>
+  <div class="modal-overlay" id="modal" hidden>
+    <div class="modal card" role="dialog" aria-modal="true">
+      <p class="modal-text" id="modal-text"></p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" id="modal-cancel" data-i18n="confirmNo"></button>
+        <button class="btn btn-danger" id="modal-ok" data-i18n="confirmYes"></button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="container app-footer" id="app-footer">
+    <button class="link-btn" id="btn-clear" data-i18n="clearSession" hidden></button>
+    <p class="credit" data-i18n="appBy"></p>
   </footer>
 
   <script src="i18n.js"></script>
